@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Padres - Pagos y Servicios Escolares</title>
-  <!-- SDK oficial de Supabase -->
+  <title>Portal de Pagos Institucional</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -36,57 +35,48 @@
       overflow-x: hidden;
     }
 
-    /* --- DECORACIÓN SUPERIOR E INFERIOR (ONDAS VERDE Y AMARILLO) --- */
-    .wave-top {
-      width: 100%;
-      line-height: 0;
-      position: relative;
-      z-index: 1;
-    }
-
-    .wave-top svg {
-      display: block;
-      width: 100%;
-      height: 115px;
-    }
-
+    /* Ondas decorativas superiores e inferiores */
+    .wave-top,
     .wave-bottom {
       width: 100%;
       line-height: 0;
-      margin-top: auto;
       position: relative;
       z-index: 1;
     }
 
+    .wave-bottom {
+      margin-top: auto;
+    }
+
+    .wave-top svg,
     .wave-bottom svg {
       display: block;
       width: 100%;
-      height: 115px;
+      height: 110px;
     }
 
-    /* --- CONTENEDOR PRINCIPAL --- */
     .container {
       max-width: 1200px;
       width: 94%;
-      margin: -25px auto 25px auto;
+      margin: -24px auto 24px auto;
       position: relative;
       z-index: 2;
       flex: 1;
     }
 
-    /* --- ENCABEZADO Y BUSCADOR DE CÉDULA --- */
+    /* Encabezado y buscador */
     .header-box {
       background: var(--blanco);
       border-radius: 16px;
-      padding: 24px 28px;
+      padding: 22px 28px;
       box-shadow: 0 10px 25px rgba(8, 89, 28, 0.08);
       border-top: 4px solid var(--verde-oscuro);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 18px;
     }
 
     .header-title h1 {
@@ -108,11 +98,11 @@
     }
 
     .search-form input {
-      padding: 12px 16px;
+      padding: 11px 16px;
       border: 2px solid var(--borde);
       border-radius: 10px;
-      font-size: 1rem;
-      width: 240px;
+      font-size: 0.98rem;
+      width: 230px;
       outline: none;
       transition: border-color 0.2s;
     }
@@ -125,7 +115,7 @@
       background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-medio));
       color: var(--blanco);
       border: none;
-      padding: 12px 22px;
+      padding: 12px 20px;
       border-radius: 10px;
       font-size: 0.95rem;
       font-weight: 600;
@@ -138,17 +128,11 @@
       box-shadow: 0 4px 12px rgba(8, 89, 28, 0.25);
     }
 
-    .btn-primary:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    /* Alertas y datos del representante */
     .status-bar {
-      margin-bottom: 20px;
-      padding: 14px 18px;
+      margin-bottom: 18px;
+      padding: 13px 18px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       display: none;
     }
 
@@ -168,10 +152,9 @@
       background-color: #f0fdf4;
       color: var(--verde-oscuro);
       border-left: 5px solid var(--verde-medio);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
-    /* --- LAYOUT DE DOS COLUMNAS: PRINCIPAL (IZQUIERDA) + BARRA LATERAL (DERECHA) --- */
+    /* Cuadrícula principal + barra lateral derecha */
     .dashboard-grid {
       display: grid;
       grid-template-columns: 1fr 310px;
@@ -179,7 +162,6 @@
       align-items: start;
     }
 
-    /* --- SECCIÓN PRINCIPAL: CUADROS DE MATRÍCULA Y PENSIÓN --- */
     .main-section-title {
       font-size: 1.15rem;
       font-weight: 700;
@@ -201,7 +183,7 @@
 
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
       gap: 20px;
     }
 
@@ -224,7 +206,6 @@
       box-shadow: 0 12px 26px rgba(8, 89, 28, 0.12);
     }
 
-    /* Franja superior conjunta verde y amarilla en cada cuadro */
     .pay-card::before {
       content: "";
       position: absolute;
@@ -232,14 +213,14 @@
       left: 0;
       right: 0;
       height: 8px;
-      background: linear-gradient(90deg, var(--verde-oscuro) 0%, var(--verde-medio) 65%, var(--amarillo-oro) 65%, var(--amarillo-claro) 100%);
+      background: linear-gradient(90deg, var(--verde-oscuro) 0%, var(--verde-medio) 62%, var(--amarillo-oro) 62%, var(--amarillo-claro) 100%);
     }
 
     .card-badge {
       display: inline-block;
       padding: 4px 12px;
       border-radius: 20px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
       margin-bottom: 12px;
@@ -306,7 +287,7 @@
       background-color: var(--amarillo-claro);
     }
 
-    /* --- BARRA LATERAL DERECHA: UNIFORMES, LIBROS Y MÁS --- */
+    /* Barra lateral derecha */
     .sidebar-right {
       background: var(--blanco);
       border-radius: 16px;
@@ -327,7 +308,6 @@
     }
 
     .side-menu {
-      list-style: none;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -377,19 +357,9 @@
       color: var(--texto-secundario);
     }
 
-    /* Panel de detalle al hacer clic en Uniformes/Libros/etc. */
-    .extra-panel {
+    /* Contenedor para que pegues aquí tus modales, tablas o secciones extra anteriores */
+    #contenedorLogicaAnterior {
       margin-top: 20px;
-      background: var(--blanco);
-      border-radius: 14px;
-      padding: 20px;
-      border-left: 5px solid var(--amarillo-oro);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-      display: none;
-    }
-
-    .extra-panel.active {
-      display: block;
     }
 
     @media (max-width: 860px) {
@@ -404,20 +374,15 @@
 </head>
 <body>
 
-  <!-- ONDA DECORATIVA SUPERIOR (VERDE Y AMARILLO COMO EL EJEMPLO) -->
   <div class="wave-top">
     <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-      <!-- Franja amarilla inferior de la onda -->
       <path fill="#f7b500" d="M0,128 C380,175 920,35 1440,85 L1440,0 L0,0 Z"></path>
-      <!-- Franja verde clara intermedia -->
       <path fill="#117a28" d="M0,112 C380,158 920,18 1440,68 L1440,0 L0,0 Z"></path>
-      <!-- Franja verde oscura superior -->
       <path fill="#08591c" d="M0,92 C380,138 920,0 1440,50 L1440,0 L0,0 Z"></path>
     </svg>
   </div>
 
   <main class="container">
-    <!-- CABECERA Y VERIFICACIÓN DE CÉDULA -->
     <section class="header-box">
       <div class="header-title">
         <h1>Portal de Pagos Institucional</h1>
@@ -438,23 +403,18 @@
       </form>
     </section>
 
-    <!-- BARRA DE ESTADO / RESULTADO DE BÚSQUEDA -->
     <div id="statusBar" class="status-bar"></div>
 
-    <!-- CONTENIDO DIVIDIDO: CUADROS PRINCIPALES + BARRA DERECHA -->
     <div class="dashboard-grid">
-      
-      <!-- COLUMNA IZQUIERDA (FUNCIÓN PRINCIPAL: MATRÍCULA Y PENSIÓN) -->
       <div>
         <div class="main-section-title">Obligaciones Principales</div>
-        
+
         <div class="cards-grid">
-          <!-- CUADRO 1: MATRÍCULA -->
           <article class="pay-card">
             <div>
               <span class="card-badge badge-pendiente" id="estadoMatricula">Pendiente de consulta</span>
               <h2>Matrícula Escolar</h2>
-              <p class="desc" id="descMatricula">
+              <p class="desc">
                 Inscripción y reserva de cupo para el período lectivo vigente.
               </p>
             </div>
@@ -463,18 +423,17 @@
                 <span class="amount-label">Valor a cancelar</span>
                 <span class="amount-value" id="valorMatricula">$0.00</span>
               </div>
-              <button class="btn-card" onclick="seleccionarPago('Matrícula')">
+              <button class="btn-card" id="btnGestionarMatricula">
                 Gestionar Matrícula
               </button>
             </div>
           </article>
 
-          <!-- CUADRO 2: PENSIÓN -->
           <article class="pay-card">
             <div>
               <span class="card-badge badge-pendiente" id="estadoPension">Pendiente de consulta</span>
               <h2>Pensión Mensual</h2>
-              <p class="desc" id="descPension">
+              <p class="desc">
                 Mensualidad académica correspondiente al mes en curso.
               </p>
             </div>
@@ -483,25 +442,21 @@
                 <span class="amount-label">Valor a cancelar</span>
                 <span class="amount-value" id="valorPension">$0.00</span>
               </div>
-              <button class="btn-card" onclick="seleccionarPago('Pensión')">
+              <button class="btn-card" id="btnGestionarPension">
                 Gestionar Pensión
               </button>
             </div>
           </article>
         </div>
 
-        <!-- PANEL DINÁMICO PARA SERVICIOS ADICIONALES SELECCIONADOS -->
-        <div id="extraPanel" class="extra-panel">
-          <h3 id="extraTitle" style="color: var(--verde-oscuro); margin-bottom: 6px;"></h3>
-          <p id="extraContent" style="color: var(--texto-secundario); font-size: 0.95rem;"></p>
-        </div>
+        <!-- PEGA AQUÍ CUALQUIER BLOQUE HTML EXTRA QUE TENÍAS ANTES -->
+        <div id="contenedorLogicaAnterior"></div>
       </div>
 
-      <!-- COLUMNA DERECHA (BARRA LATERAL: UNIFORMES, LIBROS Y MÁS) -->
       <aside class="sidebar-right">
         <h3>Otros Servicios</h3>
         <div class="side-menu">
-          <button class="side-item" onclick="mostrarServicio('Uniformes', 'Consulta tallas disponibles, uniformes de diario y educación física.')">
+          <button class="side-item" type="button" data-servicio="uniformes">
             <div class="side-icon">👕</div>
             <div class="side-info">
               <strong>Uniformes</strong>
@@ -509,7 +464,7 @@
             </div>
           </button>
 
-          <button class="side-item" onclick="mostrarServicio('Libros y Útiles', 'Lista oficial de textos escolares, plataformas digitales y materiales.')">
+          <button class="side-item" type="button" data-servicio="libros">
             <div class="side-icon">📚</div>
             <div class="side-info">
               <strong>Libros</strong>
@@ -517,7 +472,7 @@
             </div>
           </button>
 
-          <button class="side-item" onclick="mostrarServicio('Transporte Escolar', 'Rutas habilitadas, horarios y mensualidad de recorrido puerta a puerta.')">
+          <button class="side-item" type="button" data-servicio="transporte">
             <div class="side-icon">🚌</div>
             <div class="side-info">
               <strong>Transporte</strong>
@@ -525,7 +480,7 @@
             </div>
           </button>
 
-          <button class="side-item" onclick="mostrarServicio('Certificados y Más', 'Solicitud de certificados de matrícula, conducta, pase de año y otros trámites.')">
+          <button class="side-item" type="button" data-servicio="certificados">
             <div class="side-icon">📄</div>
             <div class="side-info">
               <strong>Certificados y Más</strong>
@@ -534,138 +489,27 @@
           </button>
         </div>
       </aside>
-
     </div>
   </main>
 
-  <!-- ONDA DECORATIVA INFERIOR (AMARILLO Y VERDE COMO EL EJEMPLO) -->
   <div class="wave-bottom">
     <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-      <!-- Franja amarilla superior de la onda inferior -->
       <path fill="#f7b500" d="M0,75 C520,5 1060,25 1440,105 L1440,160 L0,160 Z"></path>
-      <!-- Franja verde intermedia -->
       <path fill="#117a28" d="M0,95 C520,25 1060,45 1440,122 L1440,160 L0,160 Z"></path>
-      <!-- Franja verde oscura base -->
       <path fill="#08591c" d="M0,115 C520,45 1060,65 1440,138 L1440,160 L0,160 Z"></path>
     </svg>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. CONEXIÓN CORRECTA A SUPABASE
-    // IMPORTANTE: La URL debe ir SIN "/rest/v1/" al final para evitar el error
-    // "Invalid path specified in request URL".
-    // =========================================================================
+    // URL limpia sin "/rest/v1/" al final para evitar "Invalid path specified in request URL"
     const SUPABASE_URL = 'https://pxbxqnmkisnpzayufruq.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_M4n-2xYZNQr-Vl5hXs7vew_2iNwny3R';
-
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // =========================================================================
-    // 2. CONFIGURACIÓN DE TABLA Y COLUMNAS (Ajusta estos nombres a tu BD)
+    // PEGA AQUÍ TU LÓGICA ANTERIOR DE CONSULTA, MODALES O PAGOS
+    // (Usa `supabaseClient` ya inicializado arriba)
     // =========================================================================
-    const TABLA_ESTUDIANTES = 'estudiantes'; // Cambia por el nombre exacto de tu tabla
-    const COLUMNA_CEDULA = 'cedula';         // Cambia por el nombre exacto de tu columna
-
-    const formCedula = document.getElementById('formCedula');
-    const inputCedula = document.getElementById('inputCedula');
-    const btnVerificar = document.getElementById('btnVerificar');
-    const statusBar = document.getElementById('statusBar');
-
-    formCedula.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const cedula = inputCedula.value.trim();
-
-      if (!cedula) return;
-
-      btnVerificar.disabled = true;
-      btnVerificar.textContent = 'Verificando...';
-      statusBar.className = 'status-bar';
-      statusBar.style.display = 'none';
-
-      try {
-        // Consulta limpia usando el cliente de Supabase
-        const { data, error } = await supabaseClient
-          .from(TABLA_ESTUDIANTES)
-          .select('*')
-          .eq(COLUMNA_CEDULA, cedula)
-          .maybeSingle();
-
-        if (error) {
-          throw error;
-        }
-
-        if (!data) {
-          mostrarError(`No se encontró ningún registro asociado a la cédula ${cedula}.`);
-          limpiarValores();
-          return;
-        }
-
-        // Mostrar datos encontrados
-        const nombreCompleto = data.nombre || data.estudiante || 'Representante / Estudiante';
-        statusBar.className = 'status-bar status-success';
-        statusBar.innerHTML = `
-          <span><strong>Cédula verificada:</strong> ${cedula} — ${nombreCompleto}</span>
-          <span>Estado de cuenta actualizado</span>
-        `;
-
-        // Actualizar cuadros de Matrícula y Pensión según tus columnas de Supabase
-        const montoMatricula = Number(data.valor_matricula ?? data.matricula ?? 0).toFixed(2);
-        const montoPension = Number(data.valor_pension ?? data.pension ?? 0).toFixed(2);
-
-        document.getElementById('valorMatricula').textContent = `$${montoMatricula}`;
-        document.getElementById('valorPension').textContent = `$${montoPension}`;
-
-        actualizarBadge('estadoMatricula', data.estado_matricula || (montoMatricula > 0 ? 'Pendiente' : 'Al día'));
-        actualizarBadge('estadoPension', data.estado_pension || (montoPension > 0 ? 'Pendiente' : 'Al día'));
-
-      } catch (err) {
-        console.error('Error completo:', err);
-        mostrarError(`Error al verificar cédula: ${err.message || 'No se pudo conectar con la base de datos'}`);
-      } finally {
-        btnVerificar.disabled = false;
-        btnVerificar.textContent = 'Verificar Cédula';
-      }
-    });
-
-    function actualizarBadge(elementId, estado) {
-      const el = document.getElementById(elementId);
-      el.textContent = estado;
-      if (estado.toLowerCase().includes('pagad') || estado.toLowerCase().includes('día')) {
-        el.className = 'card-badge badge-pagado';
-      } else {
-        el.className = 'card-badge badge-pendiente';
-      }
-    }
-
-    function mostrarError(mensaje) {
-      statusBar.className = 'status-bar status-error';
-      statusBar.textContent = mensaje;
-    }
-
-    function limpiarValores() {
-      document.getElementById('valorMatricula').textContent = '$0.00';
-      document.getElementById('valorPension').textContent = '$0.00';
-      actualizarBadge('estadoMatricula', 'Sin datos');
-      actualizarBadge('estadoPension', 'Sin datos');
-    }
-
-    function seleccionarPago(concepto) {
-      const cedula = inputCedula.value.trim();
-      const panel = document.getElementById('extraPanel');
-      document.getElementById('extraTitle').textContent = `Detalle de pago: ${concepto}`;
-      document.getElementById('extraContent').textContent = cedula
-        ? `Has seleccionado gestionar el pago de ${concepto} para la cédula ${cedula}. Aquí puedes enlazar tu pasarela de pago o subida de comprobante.`
-        : `Por favor, verifica primero el número de cédula en la parte superior para continuar con ${concepto}.`;
-      panel.classList.add('active');
-    }
-
-    function mostrarServicio(titulo, descripcion) {
-      const panel = document.getElementById('extraPanel');
-      document.getElementById('extraTitle').textContent = titulo;
-      document.getElementById('extraContent').textContent = descripcion;
-      panel.classList.add('active');
-    }
   </script>
 </body>
 </html>
