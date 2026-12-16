@@ -457,7 +457,7 @@
     }
 
     /* =========================================================
-       BOTONES Y FORMULARIOS
+       BOTONES, PESTAÑAS DE ACCESO Y FORMULARIOS
        ========================================================= */
     .boton {
       display: inline-flex;
@@ -499,6 +499,34 @@
 
     .tarjeta .boton {
       width: 100%;
+    }
+
+    .tabs-acceso {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+      background: var(--fondo);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--borde);
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--gris);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.activa {
+      background: var(--verde);
+      color: var(--blanco);
+      box-shadow: 0 2px 8px rgba(15, 74, 46, 0.15);
     }
 
     .formulario {
@@ -965,7 +993,7 @@
         <h3 class="titulo-seccion">¿Cómo desea ingresar al sistema?</h3>
 
         <div class="opciones opciones-perfil">
-          <article class="tarjeta tarjeta-verde tarjeta-clickable" onclick="mostrarLoginPadres()">
+          <article class="tarjeta tarjeta-verde tarjeta-clickable" onclick="mostrarLoginPadres('login')">
             <div class="tarjeta-top">
               <span class="rol-tag">REPRESENTANTES</span>
               <svg class="icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -976,8 +1004,8 @@
               </svg>
             </div>
             <h3>Padre / Madre / Tutor/a</h3>
-            <p>Inicie sesión con su cuenta para realizar matrículas, pensiones, uniformes, libros y revisar sus registros.</p>
-            <button type="button" class="boton boton-verde boton-completo">Ingresar como Tutor/a →</button>
+            <p>Inicie sesión o regístrese para realizar matrículas, pensiones, uniformes, libros y revisar sus registros.</p>
+            <button type="button" class="boton boton-verde boton-completo">Iniciar Sesión o Registrarse →</button>
           </article>
 
           <article class="tarjeta tarjeta-amarilla tarjeta-clickable" onclick="mostrarLoginSecretaria()">
@@ -989,60 +1017,84 @@
               </svg>
             </div>
             <h3>Secretaría / Rectorado</h3>
-            <p>Acceda con su cuenta institucional para administrar registros y comprobar pagos.</p>
+            <p>Acceda con su usuario y contraseña institucionales para administrar registros y comprobar pagos.</p>
             <button type="button" class="boton boton-amarillo boton-completo">Ingresar a Secretaría →</button>
           </article>
         </div>
       </section>
 
-      <!-- 2. LOGIN PADRES / TUTORES -->
+      <!-- 2. PADRES / TUTORES: INICIAR SESIÓN O REGISTRARSE -->
       <section id="login-padres" class="vista oculto con-marca-agua">
         <div class="formulario formulario-login">
           <div class="login-encabezado">
-            <span class="etiqueta">ACCESO AUTORIZADO</span>
-            <h2>Inicio de Sesión</h2>
-            <p>Ingrese sus credenciales o cree una cuenta nueva.</p>
+            <span class="etiqueta">ACCESO REPRESENTANTES</span>
+            <h2 id="tituloAccesoPadre">Iniciar Sesión</h2>
+            <p id="subtituloAccesoPadre">Ingrese con su nombre de usuario o número de cédula y su contraseña.</p>
           </div>
 
+          <div class="tabs-acceso" role="tablist">
+            <button type="button" id="tabIniciarPadre" class="tab-btn activa" onclick="cambiarModoPadre('login')">Iniciar Sesión</button>
+            <button type="button" id="tabRegistrarsePadre" class="tab-btn" onclick="cambiarModoPadre('registro')">Registrarse</button>
+          </div>
+
+          <!-- Formulario Iniciar Sesión -->
           <form id="formLoginPadre">
             <label>
-              Nombre Completo del Tutor/a (solo al crear cuenta)
-              <input type="text" id="nombreTutorInput" placeholder="Ej. Fernanda Vite">
-              <small class="ayuda-campo">Este nombre aparecerá en los registros de la institución.</small>
-            </label>
-
-            <label>
-              Correo electrónico *
-              <input type="email" id="correoPadreInput" required placeholder="ejemplo@correo.com">
+              Nombre de usuario o Número de cédula *
+              <input type="text" id="identificadorPadreInput" required placeholder="Ej. Fernanda Vite o 0912345678">
+              <small class="ayuda-campo">Puede ingresar desde cualquier dispositivo con su nombre completo o cédula.</small>
             </label>
 
             <label>
               Contraseña *
-              <input type="password" id="clavePadreInput" required placeholder="••••••••">
+              <input type="password" id="claveLoginPadreInput" required placeholder="••••••••">
             </label>
 
             <div class="acciones acciones-login">
               <button type="button" class="boton boton-claro" onclick="volverSeleccionPerfil()">← Volver</button>
-              <button type="button" class="boton boton-amarillo" id="btnCrearCuenta">Crear cuenta</button>
-              <button type="submit" class="boton boton-verde">Entrar al Portal</button>
+              <button type="submit" class="boton boton-verde">Entrar al Portal →</button>
+            </div>
+          </form>
+
+          <!-- Formulario Registrarse -->
+          <form id="formRegistroPadre" class="oculto">
+            <label>
+              Nombre completo (será su nombre de usuario) *
+              <input type="text" id="nombreRegistroPadreInput" required placeholder="Ej. Fernanda Vite">
+            </label>
+
+            <label>
+              Número de cédula (10 dígitos) *
+              <input type="text" id="cedulaRegistroPadreInput" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required placeholder="0912345678">
+            </label>
+
+            <label>
+              Crear contraseña *
+              <input type="password" id="claveRegistroPadreInput" minlength="6" required placeholder="Mínimo 6 caracteres">
+              <small class="ayuda-campo">Guardará su cuenta para entrar desde otro dispositivo.</small>
+            </label>
+
+            <div class="acciones acciones-login">
+              <button type="button" class="boton boton-claro" onclick="volverSeleccionPerfil()">← Volver</button>
+              <button type="submit" class="boton boton-amarillo">Crear cuenta →</button>
             </div>
           </form>
         </div>
       </section>
 
-      <!-- 3. LOGIN SECRETARÍA -->
+      <!-- 3. LOGIN SECRETARÍA (USUARIO Y CONTRASEÑA ÚNICOS) -->
       <section id="login-secretaria" class="vista oculto con-marca-agua">
         <div class="formulario formulario-login formulario-login-sm">
           <div class="login-encabezado">
             <span class="etiqueta">ACCESO ADMINISTRATIVO</span>
-            <h2>Cuenta Institucional</h2>
-            <p>Ingrese el correo y la contraseña asignados a Secretaría / Rectorado.</p>
+            <h2>Secretaría / Rectorado</h2>
+            <p>Ingrese el usuario y la contraseña institucionales asignados.</p>
           </div>
 
           <form id="formLoginSecretaria">
             <label>
-              Correo institucional *
-              <input type="email" id="correoSecretariaInput" required placeholder="secretaria@correo.com">
+              Nombre de usuario *
+              <input type="text" id="usuarioSecretariaInput" required placeholder="Ingrese su usuario">
             </label>
 
             <label>
@@ -1052,7 +1104,7 @@
 
             <div class="acciones acciones-entre">
               <button type="button" class="boton boton-claro" onclick="volverSeleccionPerfilSecretaria()">← Volver</button>
-              <button type="submit" class="boton boton-amarillo">Ingresar a Secretaría</button>
+              <button type="submit" class="boton boton-amarillo">Ingresar a Secretaría →</button>
             </div>
           </form>
         </div>
@@ -1447,19 +1499,16 @@
   </div>
 
   <script>
-    // ============ CONEXIÓN A SUPABASE ============
-    const SUPABASE_URL = "https://arfrnvbomckkfcuunazn.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_fZlpUiPvabZ6RPG90VeFCQ_M4pe05s0";
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // ============ CONEXIÓN A SUPABASE (REEMPLAZAR AL CREAR EL NUEVO PROYECTO) ============
+    const SUPABASE_URL = "TU_NUEVA_SUPABASE_URL";
+    const SUPABASE_KEY = "TU_NUEVA_SUPABASE_KEY";
+    const db = (SUPABASE_URL.startsWith("http") && SUPABASE_KEY.length > 10)
+      ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
-    async function obtenerPerfil(userId) {
-      const { data } = await db
-        .from("perfiles")
-        .select("nombre, rol")
-        .eq("id", userId)
-        .single();
-      return data;
-    }
+    // ============ CREDENCIALES ÚNICAS DE SECRETARÍA ============
+    const USUARIO_SECRETARIA = "Raquel12Octubre";
+    const CLAVE_SECRETARIA = "FV12OCTOBER";
 
     // ============ CONSTANTES ============
     const VALOR_MATRICULA = 50;
@@ -1473,8 +1522,9 @@
     const VISTAS_TUTOR = ["inicio", "matricula", "pension", "uniformes", "libros", "registros"];
     const VISTAS_STAFF = ["admin", "comprobacion-pagos"];
 
-    let correoUsuarioActual = "";
+    let usuarioActualClave = ""; // Identificador único para historial (cédula o usuario)
     let nombreTutorActual = "";
+    let cedulaTutorActual = "";
     let rolActual = ""; // "tutor", "staff" o "" (sin sesión)
 
     // ============ UTILIDADES ============
@@ -1503,12 +1553,29 @@
       setTimeout(() => noti.classList.remove("mostrar"), 4000);
     }
 
-    // Muestra solo los botones del menú que corresponden al rol
     function aplicarMenuPorRol(rol) {
       rolActual = rol;
       document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
         btn.classList.toggle("oculto", btn.getAttribute("data-rol") !== rol);
       });
+    }
+
+    // ============ CAMBIO ENTRE INICIAR SESIÓN Y REGISTRARSE (PADRES) ============
+    function cambiarModoPadre(modo) {
+      const esRegistro = modo === "registro";
+      document.getElementById("tabIniciarPadre").classList.toggle("activa", !esRegistro);
+      document.getElementById("tabRegistrarsePadre").classList.toggle("activa", esRegistro);
+
+      document.getElementById("formLoginPadre").classList.toggle("oculto", esRegistro);
+      document.getElementById("formRegistroPadre").classList.toggle("oculto", !esRegistro);
+
+      document.getElementById("tituloAccesoPadre").textContent = esRegistro
+        ? "Crear Cuenta de Tutor/a"
+        : "Iniciar Sesión";
+
+      document.getElementById("subtituloAccesoPadre").textContent = esRegistro
+        ? "Registre su nombre completo, cédula y contraseña para acceder desde cualquier dispositivo."
+        : "Ingrese con su nombre de usuario o número de cédula y su contraseña.";
     }
 
     // ============ INICIO Y EVENTOS ============
@@ -1522,70 +1589,113 @@
         el.addEventListener("click", () => cambiarVistaActiva(el.getAttribute("data-ir")));
       });
 
-      // ---- Login Padres / Tutores ----
+      // ---- Registro de Padres / Tutores (Nombre completo + Cédula + Contraseña) ----
+      document.getElementById("formRegistroPadre").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nombre = document.getElementById("nombreRegistroPadreInput").value.trim();
+        const cedula = document.getElementById("cedulaRegistroPadreInput").value.trim();
+        const clave = document.getElementById("claveRegistroPadreInput").value;
+
+        if (!nombre || !/^[0-9]{10}$/.test(cedula) || clave.length < 6) {
+          mostrarNotificacion("Complete su nombre, una cédula de 10 dígitos y una clave de 6+ caracteres.");
+          return;
+        }
+
+        if (!db) {
+          mostrarNotificacion("Configure primero la URL y KEY de su nuevo proyecto de Supabase.");
+          return;
+        }
+
+        // Verifica si ya existe el nombre o la cédula en la tabla tutores_portal
+        const { data: existentes, error: errorConsulta } = await db
+          .from("tutores_portal")
+          .select("id, nombre_completo, cedula")
+          .or(`cedula.eq.${cedula},nombre_completo.ilike.${nombre}`);
+
+        if (errorConsulta) {
+          mostrarNotificacion("Error al verificar cuenta en Supabase: " + errorConsulta.message);
+          return;
+        }
+
+        if (existentes && existentes.length > 0) {
+          mostrarNotificacion("Ya existe una cuenta registrada con ese nombre o número de cédula.");
+          return;
+        }
+
+        const { error: errorInsert } = await db
+          .from("tutores_portal")
+          .insert([{
+            nombre_completo: nombre,
+            cedula: cedula,
+            clave: clave,
+            rol: "tutor"
+          }]);
+
+        if (errorInsert) {
+          mostrarNotificacion("No se pudo crear la cuenta: " + errorInsert.message);
+          return;
+        }
+
+        e.target.reset();
+        cambiarModoPadre("login");
+        document.getElementById("identificadorPadreInput").value = nombre;
+        mostrarNotificacion("Cuenta creada con éxito. Ya puede iniciar sesión desde cualquier dispositivo.");
+      });
+
+      // ---- Login Padres / Tutores (Nombre de usuario o Cédula + Contraseña) ----
       document.getElementById("formLoginPadre").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const correo = document.getElementById("correoPadreInput").value.trim();
-        const clave = document.getElementById("clavePadreInput").value;
-        const { data, error } = await db.auth.signInWithPassword({ email: correo, password: clave });
-        if (error) {
-          mostrarNotificacion("Correo o contraseña incorrectos.");
+        const identificador = document.getElementById("identificadorPadreInput").value.trim();
+        const clave = document.getElementById("claveLoginPadreInput").value;
+
+        if (!identificador || !clave) {
+          mostrarNotificacion("Ingrese su usuario o cédula y su contraseña.");
           return;
         }
-        const perfil = await obtenerPerfil(data.user.id);
-        if (!perfil || perfil.rol !== "tutor") {
-          await db.auth.signOut();
-          mostrarNotificacion("Esta cuenta no es de tutor/a.");
+
+        if (!db) {
+          mostrarNotificacion("Configure primero la URL y KEY de su nuevo proyecto de Supabase.");
           return;
         }
-        correoUsuarioActual = correo;
-        nombreTutorActual = perfil.nombre;
+
+        const esCedula = /^[0-9]{10}$/.test(identificador);
+        const query = db
+          .from("tutores_portal")
+          .select("id, nombre_completo, cedula, clave, rol");
+
+        const { data: tutor, error } = esCedula
+          ? await query.eq("cedula", identificador).maybeSingle()
+          : await query.ilike("nombre_completo", identificador).maybeSingle();
+
+        if (error || !tutor || tutor.clave !== clave) {
+          mostrarNotificacion("Usuario/cédula o contraseña incorrectos.");
+          return;
+        }
+
+        usuarioActualClave = tutor.cedula || tutor.nombre_completo;
+        nombreTutorActual = tutor.nombre_completo;
+        cedulaTutorActual = tutor.cedula;
         aplicarMenuPorRol("tutor");
         document.getElementById("menuPrincipal").classList.remove("oculto");
         cambiarVistaActiva("inicio");
         actualizarVistaRegistrosPadre();
-        mostrarNotificacion(`Bienvenido/a, ${perfil.nombre}`);
+        mostrarNotificacion(`Bienvenido/a, ${tutor.nombre_completo}`);
       });
 
-      // ---- Crear cuenta de tutor ----
-      document.getElementById("btnCrearCuenta").addEventListener("click", async () => {
-        const nombre = document.getElementById("nombreTutorInput").value.trim();
-        const correo = document.getElementById("correoPadreInput").value.trim();
-        const clave = document.getElementById("clavePadreInput").value;
-        if (!nombre || !correo || clave.length < 6) {
-          mostrarNotificacion("Ingrese nombre, correo y una contraseña de 6+ caracteres.");
-          return;
-        }
-        const { error } = await db.auth.signUp({
-          email: correo,
-          password: clave,
-          options: { data: { nombre } }
-        });
-        mostrarNotificacion(
-          error
-            ? "No se pudo crear la cuenta: " + error.message
-            : "Cuenta creada. Revise su correo para confirmarla."
-        );
-      });
-
-      // ---- Login Secretaría ----
-      document.getElementById("formLoginSecretaria").addEventListener("submit", async (e) => {
+      // ---- Login Secretaría (Usuario único y Contraseña única) ----
+      document.getElementById("formLoginSecretaria").addEventListener("submit", (e) => {
         e.preventDefault();
-        const correo = document.getElementById("correoSecretariaInput").value.trim();
+        const usuario = document.getElementById("usuarioSecretariaInput").value.trim();
         const clave = document.getElementById("claveSecretariaInput").value;
-        const { data, error } = await db.auth.signInWithPassword({ email: correo, password: clave });
-        if (error) {
-          mostrarNotificacion("Credenciales incorrectas.");
+
+        if (usuario !== USUARIO_SECRETARIA || clave !== CLAVE_SECRETARIA) {
+          mostrarNotificacion("Usuario o contraseña de Secretaría incorrectos.");
           return;
         }
-        const perfil = await obtenerPerfil(data.user.id);
-        if (!perfil || !["secretaria", "rectorado"].includes(perfil.rol)) {
-          await db.auth.signOut();
-          mostrarNotificacion("Esta cuenta no tiene acceso administrativo.");
-          return;
-        }
-        correoUsuarioActual = correo;
-        nombreTutorActual = perfil.nombre;
+
+        usuarioActualClave = USUARIO_SECRETARIA;
+        nombreTutorActual = "Secretaría / Rectorado";
+        cedulaTutorActual = "";
         aplicarMenuPorRol("staff");
         document.getElementById("menuPrincipal").classList.remove("oculto");
         cambiarVistaActiva("admin");
@@ -1635,7 +1745,6 @@
 
     // ============ NAVEGACIÓN ============
     function cambiarVistaActiva(idVista) {
-      // Bloquea pantallas que no corresponden al rol de la sesión
       if (VISTAS_STAFF.includes(idVista) && rolActual !== "staff") return;
       if (VISTAS_TUTOR.includes(idVista) && rolActual !== "tutor") return;
 
@@ -1662,13 +1771,27 @@
       b.classList.add("visible");
     }
 
-    function volverSeleccionPerfil() { mostrarVistaSimple("login-padres", "seleccion-perfil"); }
-    function volverSeleccionPerfilSecretaria() { mostrarVistaSimple("login-secretaria", "seleccion-perfil"); }
+    function mostrarLoginPadres(modo = "login") {
+      cambiarModoPadre(modo);
+      mostrarVistaSimple("seleccion-perfil", "login-padres");
+    }
+
+    function mostrarLoginSecretaria() {
+      mostrarVistaSimple("seleccion-perfil", "login-secretaria");
+    }
+
+    function volverSeleccionPerfil() {
+      mostrarVistaSimple("login-padres", "seleccion-perfil");
+    }
+
+    function volverSeleccionPerfilSecretaria() {
+      mostrarVistaSimple("login-secretaria", "seleccion-perfil");
+    }
 
     function cerrarSesion() {
-      db.auth.signOut();
-      correoUsuarioActual = "";
+      usuarioActualClave = "";
       nombreTutorActual = "";
+      cedulaTutorActual = "";
       rolActual = "";
       document.getElementById("menuPrincipal").classList.add("oculto");
       document.querySelectorAll(".vista").forEach((v) => {
@@ -1680,16 +1803,16 @@
       mostrarNotificacion("Sesión cerrada correctamente.");
     }
 
-    // ============ REGISTRO DE TRANSACCIONES (aún en localStorage) ============
+    // ============ REGISTRO DE TRANSACCIONES ============
     function registrarTransaccion(datosPago) {
-      if (!correoUsuarioActual) return;
-      const claveHistorial = `historial_${correoUsuarioActual}`;
+      if (!usuarioActualClave) return;
+      const claveHistorial = `historial_${usuarioActualClave}`;
       const historialPadre = JSON.parse(localStorage.getItem(claveHistorial)) || [];
 
       const nueva = {
         fechaHora: obtenerFechaHoraExacta(),
         titular: nombreTutorActual || datosPago.titular || "Tutor/a",
-        cedula: datosPago.cedula || "N/A",
+        cedula: datosPago.cedula || cedulaTutorActual || "N/A",
         concepto: datosPago.concepto,
         detalle: datosPago.detalle,
         cuentaCensurada: censurarCuenta(datosPago.numeroCuenta || "9876543210123456"),
@@ -1710,8 +1833,8 @@
 
     // ============ HISTORIAL DEL TUTOR ============
     function actualizarVistaRegistrosPadre() {
-      if (!correoUsuarioActual) return;
-      const historial = JSON.parse(localStorage.getItem(`historial_${correoUsuarioActual}`)) || [];
+      if (!usuarioActualClave) return;
+      const historial = JSON.parse(localStorage.getItem(`historial_${usuarioActualClave}`)) || [];
       const totalGastadoEl = document.getElementById("padreTotalGastado");
       const totalTransaccionesEl = document.getElementById("padreTotalTransacciones");
       const tabla = document.getElementById("tablaHistorialPadre");
@@ -1759,7 +1882,7 @@
         apellidos: formData.get("apellidos"),
         curso: formData.get("curso"),
         representante: nombreTutorActual || formData.get("representante"),
-        correo: correoUsuarioActual || formData.get("correo"),
+        correo: formData.get("correo"),
         telefono: formData.get("telefono"),
         matriculaPagada: true,
         pensiones: MESES.map((mes) => ({ mes, pagado: false }))
@@ -1960,28 +2083,6 @@
           </tr>`;
       });
       tabla.innerHTML = html;
-    }
-
-    // ===== MODO PRUEBA (borrar al terminar) =====
-    function mostrarLoginPadres() {
-      correoUsuarioActual = "prueba@tutor.com";
-      nombreTutorActual = "Tutor de prueba";
-      rolActual = "tutor";
-      if (typeof aplicarMenuPorRol === "function") aplicarMenuPorRol("tutor");
-      document.getElementById("menuPrincipal").classList.remove("oculto");
-      cambiarVistaActiva("inicio");
-      actualizarVistaRegistrosPadre();
-    }
-
-    function mostrarLoginSecretaria() {
-      correoUsuarioActual = "secretaria@prueba.com";
-      nombreTutorActual = "Secretaría de prueba";
-      rolActual = "staff";
-      if (typeof aplicarMenuPorRol === "function") aplicarMenuPorRol("staff");
-      document.getElementById("menuPrincipal").classList.remove("oculto");
-      cambiarVistaActiva("admin");
-      actualizarVistaAdmin();
-      actualizarVistaComprobacionSecretaria();
     }
   </script>
 </body>
