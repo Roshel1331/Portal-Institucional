@@ -1190,6 +1190,362 @@
         padding: 0;
       }
     }
+
+    /* =========================================================
+       MEJORAS DE ESTILO + NUEVOS COMPONENTES
+       ========================================================= */
+    :root {
+      --sombra: 0 1px 2px rgba(15, 74, 46, 0.05), 0 12px 32px rgba(15, 74, 46, 0.08);
+      --sombra-fuerte: 0 22px 50px rgba(15, 74, 46, 0.18);
+    }
+
+    body {
+      background:
+        radial-gradient(1200px 500px at 85% -10%, rgba(242, 195, 56, 0.10), transparent 60%),
+        radial-gradient(900px 500px at -10% 10%, rgba(22, 107, 67, 0.08), transparent 55%),
+        var(--fondo);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes subirSuave {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .encabezado { box-shadow: 0 8px 24px rgba(15, 74, 46, 0.18); }
+    .marca h1 { letter-spacing: -0.2px; }
+
+    /* Tarjetas */
+    .tarjeta { border-radius: 16px; }
+    .tarjeta:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(15, 74, 46, 0.14); }
+    .encabezado-seccion h2 { letter-spacing: -0.3px; }
+
+    /* Botones */
+    .boton {
+      border-radius: 10px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .boton:hover { box-shadow: 0 6px 16px rgba(15, 74, 46, 0.18); }
+    .boton-verde { background: linear-gradient(135deg, var(--verde) 0%, var(--verde-oscuro) 100%); }
+    .boton-amarillo { background: linear-gradient(135deg, #f7d054 0%, var(--amarillo) 100%); }
+    .boton-peligro { background: #b42318; color: var(--blanco); }
+    .boton:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Formularios */
+    .formulario { border-radius: 18px; }
+    .formulario input,
+    .formulario select {
+      border-radius: 10px;
+      border-color: #d3e0d7;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .formulario input:hover,
+    .formulario select:hover { border-color: #aac4b3; }
+
+    /* Estadísticas */
+    .estadistica { border-radius: 14px; transition: transform 0.2s ease; }
+    .estadistica:hover { transform: translateY(-2px); }
+    .estadistica strong { letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+
+    /* Tablas */
+    .tabla-contenedor { border-radius: 18px; }
+    table { border-collapse: separate; border-spacing: 0; }
+    th:first-child { border-top-left-radius: 10px; }
+    th:last-child { border-top-right-radius: 10px; }
+    td { border-bottom: 1px solid #e6efe9; }
+    tbody tr:nth-child(even) { background: rgba(232, 243, 236, 0.4); }
+    tbody tr:hover { background: var(--verde-claro); }
+
+    /* Barra lateral estilo menú de configuración */
+    .barra-lateral-derecha { border-radius: 18px; padding: 22px 14px; gap: 10px; }
+    .navegacion { gap: 2px; }
+    .menu-grupo {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--gris);
+      padding: 14px 12px 6px;
+    }
+    .menu-grupo:first-child { padding-top: 4px; }
+    .nav-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .nav-btn::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 8px;
+      bottom: 8px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+    .nav-btn:hover {
+      background: var(--verde-claro);
+      color: var(--verde-oscuro);
+      border-left: none;
+      transform: none;
+    }
+    .nav-btn.activo {
+      background: var(--verde-claro);
+      color: var(--verde-oscuro);
+      font-weight: 700;
+      border-left: none;
+      box-shadow: none;
+    }
+    .nav-btn.activo::before { background: var(--amarillo); }
+    .nav-btn.activo svg { color: var(--verde); }
+
+    /* Barra de búsqueda */
+    .barra-busqueda { position: relative; margin-bottom: 14px; }
+    .barra-busqueda svg {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--verde);
+    }
+    .barra-busqueda input {
+      width: 100%;
+      padding: 13px 16px 13px 44px;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      background: var(--blanco);
+      color: var(--texto);
+      font-size: 14px;
+      box-shadow: var(--sombra);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .barra-busqueda input:focus {
+      border-color: var(--verde);
+      box-shadow: 0 0 0 4px rgba(22, 107, 67, 0.12);
+    }
+    .conteo-busqueda { font-size: 12px; color: var(--gris); margin: 0 0 16px 4px; }
+    .resumen-busqueda {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      background: var(--verde-claro);
+      border: 1px solid #bfd8c5;
+      border-left: 5px solid var(--verde);
+      border-right: 5px solid var(--amarillo);
+      border-radius: 12px;
+      font-size: 13px;
+      color: var(--verde-oscuro);
+    }
+    .resumen-busqueda strong { font-size: 20px; font-weight: 800; }
+
+    /* Botón del carrito */
+    .acciones-uniformes { align-items: center; }
+    .boton-carrito {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--verde) 0%, var(--verde-oscuro) 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 74, 46, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .boton-carrito svg { width: 22px; height: 22px; }
+    .boton-carrito:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 74, 46, 0.3); }
+    .insignia-carrito {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--amarillo);
+      color: var(--verde-oscuro);
+      border: 2px solid #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes carritoPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .carrito-pop { animation: carritoPop 0.4s ease; }
+
+    /* Ventanas emergentes (carrito y confirmación) */
+    .modal-fondo {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(10, 40, 25, 0.5);
+      backdrop-filter: blur(3px);
+    }
+    .modal-fondo.abierto { display: flex; }
+    .modal-fondo-alto { z-index: 60; }
+    .notificacion { z-index: 80; }
+
+    .carrito-panel {
+      width: min(520px, 100%);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border-radius: 20px;
+      border-top: 5px solid var(--verde);
+      box-shadow: var(--sombra-fuerte);
+      overflow: hidden;
+      animation: subirSuave 0.28s ease;
+    }
+    .carrito-cabecera {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 20px 22px 14px;
+      border-bottom: 1px solid var(--borde);
+    }
+    .carrito-cabecera h3 { margin: 8px 0 0; font-size: 19px; font-weight: 800; color: var(--verde-oscuro); }
+    .modal-cerrar {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border: 1px solid var(--borde);
+      background: var(--fondo);
+      border-radius: 10px;
+      color: var(--gris);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-cerrar:hover { background: var(--verde-claro); color: var(--verde-oscuro); }
+    .carrito-lista { flex: 1; overflow-y: auto; padding: 6px 22px; }
+    .carrito-vacio { text-align: center; padding: 36px 10px; color: var(--gris); font-size: 14px; }
+    .carrito-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--borde);
+    }
+    .carrito-item:last-child { border-bottom: 0; }
+    .carrito-item-info { flex: 1; min-width: 0; }
+    .carrito-item-info strong { display: block; font-size: 14px; color: var(--verde-oscuro); }
+    .carrito-item-info small { font-size: 12px; color: var(--gris); }
+    .carrito-item-precio { font-size: 14px; font-weight: 700; color: var(--verde); white-space: nowrap; }
+    .item-quitar {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border: 1px solid var(--borde);
+      background: #ffffff;
+      border-radius: 8px;
+      color: var(--gris);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .item-quitar:hover { background: #fdecea; color: #b42318; border-color: #f3c1bb; }
+    .carrito-pie { padding: 16px 22px 20px; border-top: 1px solid var(--borde); background: #fafcfb; }
+    .carrito-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--gris);
+    }
+    .carrito-total strong { font-size: 24px; font-weight: 800; color: var(--verde-oscuro); }
+    .carrito-acciones { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .dialogo-confirmar {
+      width: min(400px, 100%);
+      background: #ffffff;
+      border-radius: 16px;
+      border-top: 5px solid var(--amarillo);
+      padding: 26px 24px 22px;
+      text-align: center;
+      box-shadow: var(--sombra-fuerte);
+      animation: subirSuave 0.25s ease;
+    }
+    .icono-alerta {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--amarillo-claro);
+      color: #8a6000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icono-alerta svg { width: 26px; height: 26px; }
+    .dialogo-confirmar h4 { margin: 0 0 6px; font-size: 17px; color: var(--verde-oscuro); }
+    .dialogo-confirmar p { margin: 0 0 20px; font-size: 13px; color: var(--gris); }
+    .dialogo-acciones { display: flex; gap: 10px; }
+    .dialogo-acciones .boton { flex: 1; }
+
+    /* Aviso de pensión (padres) */
+    .aviso-pension {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-top: 20px;
+      padding: 16px 18px;
+      background: var(--amarillo-claro);
+      border: 1px solid #f0dc8c;
+      border-left: 5px solid var(--amarillo);
+      border-radius: 12px;
+      box-shadow: var(--sombra);
+      animation: subirSuave 0.4s ease;
+    }
+    .aviso-icono { width: 26px; height: 26px; flex-shrink: 0; margin-top: 2px; color: #8a6000; }
+    .aviso-texto { flex: 1; }
+    .aviso-texto h4 { margin: 0 0 2px; font-size: 15px; color: var(--verde-oscuro); }
+    .aviso-texto p { margin: 0; font-size: 13px; color: #5b4a14; }
+    .aviso-pension .boton { white-space: nowrap; }
+
+    @media (max-width: 960px) {
+      .menu-grupo { display: none; }
+      .nav-btn::before { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .aviso-pension { flex-direction: column; }
+      .carrito-acciones .boton { width: 100%; }
+      .acciones.acciones-uniformes { flex-direction: row; }
+      .acciones-uniformes .boton { width: auto; flex: 1; }
+    }
+
+    @media print {
+      .modal-fondo { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1364,6 +1720,9 @@
             <p>Bienvenido al portal de la Unidad Educativa Particular “Doce de Octubre”. Seleccione el trámite que desea realizar.</p>
           </div>
 
+          <!-- Aviso de pensión pendiente -->
+          <div id="avisoPension" class="aviso-pension oculto"></div>
+
           <h3 class="titulo-seccion">¿Qué trámite desea realizar?</h3>
 
           <div class="opciones opciones-modulos">
@@ -1508,7 +1867,7 @@
           <div id="resultadoPension" class="resultado oculto"></div>
         </section>
 
-        <!-- 7. UNIFORMES -->
+        <!-- 7. UNIFORMES (CON CARRITO) -->
         <section id="uniformes" class="vista oculto con-marca-agua">
           <div class="encabezado-seccion">
             <span class="etiqueta">TIENDA ESCOLAR</span>
@@ -1516,10 +1875,14 @@
             <p>Seleccione las prendas, tallas y cantidades requeridas.</p>
           </div>
 
-          <form id="formularioUniformes" class="formulario">
+          <form id="formularioUniformes" class="formulario" onsubmit="return false">
             <div class="campos">
+              <label>Cédula del estudiante *
+                <input type="text" id="cedulaUniforme" inputmode="numeric" maxlength="10" placeholder="10 dígitos" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')">
+              </label>
+
               <label>Prenda *
-                <select id="prendaUniforme" required>
+                <select id="prendaUniforme">
                   <option value="">Seleccionar prenda</option>
                   <option value="Bolsillo" data-precio="5.00">Bolsillo - $5.00</option>
                   <option value="Medias" data-precio="4.00">Medias - $4.00</option>
@@ -1547,7 +1910,7 @@
                 </select>
               </label>
 
-              <label>Cantidad * <input type="number" id="cantidadUniforme" min="1" value="1" required></label>
+              <label>Cantidad * <input type="number" id="cantidadUniforme" min="1" value="1"></label>
             </div>
 
             <div class="resumen-pago">
@@ -1556,13 +1919,17 @@
                 <div id="infoPrecio" class="detalle-resumen">Seleccione una prenda</div>
               </div>
               <div>
-                <span>Total a pagar:</span>
+                <span>Total de esta prenda:</span>
                 <div id="totalUniforme" class="total-resumen">$0.00</div>
               </div>
             </div>
 
-            <div class="acciones">
+            <div class="acciones acciones-uniformes">
               <button type="button" class="boton boton-verde" id="agregarUniforme">Agregar prenda al pedido</button>
+              <button type="button" id="botonCarrito" class="boton-carrito" onclick="abrirCarrito()" aria-label="Ver mi carrito">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <span id="insigniaCarrito" class="insignia-carrito oculto">0</span>
+              </button>
             </div>
           </form>
         </section>
@@ -1649,19 +2016,25 @@
           </div>
         </section>
 
-        <!-- 10. ADMINISTRACIÓN -->
+        <!-- 10. ADMINISTRACIÓN (CON BÚSQUEDA) -->
         <section id="admin" class="vista oculto con-marca-agua">
           <div class="encabezado-seccion">
             <span class="etiqueta">SECRETARÍA & RECTORADO</span>
-            <h2>1. Administración General</h2>
+            <h2>Administración General</h2>
             <p>Control e información institucional de matriculados y valores cobrados.</p>
           </div>
 
           <div class="estadisticas">
             <div class="estadistica"><span>Matrículas registradas</span><strong id="totalMatriculas">0</strong></div>
-            <div class="estadistica"><span>Valor registrado</span><strong id="totalImporte">$0,00</strong></div>
+            <div class="estadistica"><span>Valor registrado (total)</span><strong id="totalImporte">$0.00</strong></div>
             <div class="estadistica"><span>Pensiones pagadas</span><strong id="totalPensiones">0</strong></div>
           </div>
+
+          <div class="barra-busqueda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="buscarAdminCedula" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Buscar estudiante por número de cédula" oninput="this.value=this.value.replace(/\D/g,''); pintarTablaAdmin()">
+          </div>
+          <div id="conteoAdmin" class="conteo-busqueda"></div>
 
           <div class="tabla-contenedor">
             <h3>Estudiantes registrados</h3>
@@ -1685,13 +2058,19 @@
           </div>
         </section>
 
-        <!-- 11. COMPROBACIÓN DE PAGOS -->
+        <!-- 11. COMPROBACIÓN DE PAGOS (CON BÚSQUEDA Y TOTAL) -->
         <section id="comprobacion-pagos" class="vista oculto con-marca-agua">
           <div class="encabezado-seccion">
             <span class="etiqueta">SECRETARÍA & RECTORADO</span>
-            <h2>2. Comprobación de Pagos</h2>
+            <h2>Comprobación de Pagos</h2>
             <p>Verificación de transacciones, depósitos y registros recibidos por parte de los representantes.</p>
           </div>
+
+          <div class="barra-busqueda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="buscarPagosCedula" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Buscar trámites por cédula del estudiante" oninput="this.value=this.value.replace(/\D/g,''); pintarTablaPagos()">
+          </div>
+          <div id="resumenBusquedaPagos" class="resumen-busqueda oculto"></div>
 
           <div class="tabla-contenedor">
             <h3>Auditoría de Pagos Institucionales</h3>
@@ -1717,7 +2096,7 @@
         </section>
       </main>
 
-      <!-- BARRA LATERAL DERECHA DE FUNCIONES -->
+      <!-- BARRA LATERAL DERECHA DE FUNCIONES (ESTILO MENÚ DE CONFIGURACIÓN) -->
       <aside id="barraLateralDerecha" class="barra-lateral-derecha oculto" aria-label="Menú de funciones">
         <div class="sidebar-titulo">
           <small>MENÚ DE GESTIÓN</small>
@@ -1726,44 +2105,46 @@
         </div>
 
         <nav class="navegacion" aria-label="Navegación principal">
+          <div class="menu-grupo" data-rol="tutor">Principal</div>
           <button type="button" class="nav-btn activo" data-vista="inicio" data-rol="tutor">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
             <span>Inicio</span>
           </button>
 
+          <div class="menu-grupo" data-rol="tutor">Trámites escolares</div>
           <button type="button" class="nav-btn" data-vista="matricula" data-rol="tutor">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
             <span>Matrículas</span>
           </button>
-
           <button type="button" class="nav-btn" data-vista="pension" data-rol="tutor">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
             <span>Pensiones</span>
           </button>
 
+          <div class="menu-grupo" data-rol="tutor">Tienda escolar</div>
           <button type="button" class="nav-btn" data-vista="uniformes" data-rol="tutor">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path></svg>
             <span>Uniformes</span>
           </button>
-
           <button type="button" class="nav-btn" data-vista="libros" data-rol="tutor">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
             <span>Libros</span>
           </button>
 
+          <div class="menu-grupo" data-rol="tutor">Mi cuenta</div>
           <button type="button" class="nav-btn" data-vista="registros" data-rol="tutor">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
             <span>Mis Registros</span>
           </button>
 
+          <div class="menu-grupo" data-rol="staff">Gestión institucional</div>
           <button type="button" class="nav-btn" data-vista="admin" data-rol="staff">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-            <span>1. Administración</span>
+            <span>Administración</span>
           </button>
-
           <button type="button" class="nav-btn" data-vista="comprobacion-pagos" data-rol="staff">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-            <span>2. Comprobación de Pagos</span>
+            <span>Comprobación de pagos</span>
           </button>
         </nav>
 
@@ -1812,6 +2193,46 @@
       </div>
     </footer>
 
+    <!-- Carrito de uniformes -->
+    <div id="modalCarrito" class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="tituloCarrito">
+      <div class="carrito-panel">
+        <div class="carrito-cabecera">
+          <div>
+            <span class="etiqueta">TIENDA ESCOLAR</span>
+            <h3 id="tituloCarrito">Tu pedido de uniformes</h3>
+          </div>
+          <button type="button" class="modal-cerrar" onclick="cerrarCarrito()" aria-label="Cerrar carrito">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div id="listaCarrito" class="carrito-lista"></div>
+
+        <div class="carrito-pie">
+          <div class="carrito-total"><span>Total a pagar</span><strong id="totalCarrito">$0.00</strong></div>
+          <div class="carrito-acciones">
+            <button type="button" class="boton boton-claro" onclick="cerrarCarrito()">Agregar más prendas</button>
+            <button type="button" class="boton boton-verde" id="btnTerminarCompra" onclick="terminarCompraUniformes()">Terminar compra</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmación para quitar una prenda -->
+    <div id="modalQuitar" class="modal-fondo modal-fondo-alto" role="dialog" aria-modal="true" aria-labelledby="tituloQuitar">
+      <div class="dialogo-confirmar">
+        <div class="icono-alerta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <h4 id="tituloQuitar">¿Estás seguro/a de quitar esta prenda de tu lista?</h4>
+        <p id="nombrePrendaQuitar"></p>
+        <div class="dialogo-acciones">
+          <button type="button" class="boton boton-claro" onclick="cancelarQuitarPrenda()">No</button>
+          <button type="button" class="boton boton-peligro" onclick="confirmarQuitarPrenda()">Sí, quitar</button>
+        </div>
+      </div>
+    </div>
+
     <div id="notificacion" class="notificacion" role="status" aria-live="polite"></div>
   </div>
 
@@ -1836,6 +2257,11 @@
       "Febrero", "Marzo", "Abril", "Mayo", "Junio"
     ];
 
+    const NOMBRES_MES = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
     const VISTAS_TUTOR = ["inicio", "matricula", "pension", "uniformes", "libros", "registros"];
     const VISTAS_STAFF = ["admin", "comprobacion-pagos"];
 
@@ -1844,11 +2270,25 @@
     let cedulaTutorActual = "";
     let rolActual = "";
 
+    // Estado del carrito de uniformes
+    let carritoUniformes = [];
+    let contadorItemsCarrito = 0;
+    let cedulaCarrito = "";
+    let itemPorQuitar = null;
+
+    // Datos de secretaría (para búsquedas)
+    let estudiantesAdmin = [];
+    let transaccionesAdmin = [];
+
     // ============ UTILIDADES ============
     function esc(texto) {
       return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
+    }
+
+    function formatoDinero(valor) {
+      return "$" + (Number(valor) || 0).toFixed(2);
     }
 
     function obtenerFechaHoraExacta() {
@@ -1870,10 +2310,11 @@
       setTimeout(() => noti.classList.remove("mostrar"), 4000);
     }
 
+    // Muestra u oculta las opciones del menú (y sus títulos) según el rol
     function aplicarMenuPorRol(rol) {
       rolActual = rol;
-      document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
-        btn.classList.toggle("oculto", btn.getAttribute("data-rol") !== rol);
+      document.querySelectorAll("#barraLateralDerecha [data-rol]").forEach((el) => {
+        el.classList.toggle("oculto", el.getAttribute("data-rol") !== rol);
       });
       document.getElementById("barraLateralDerecha").classList.remove("oculto");
       document.getElementById("contenedorPortal").classList.add("con-sidebar");
@@ -1908,7 +2349,7 @@
         el.addEventListener("click", () => cambiarVistaActiva(el.getAttribute("data-ir")));
       });
 
-      // ---- Registro de Padres / Tutores (Consultas separadas para evitar error en URL) ----
+      // ---- Registro de Padres / Tutores ----
       document.getElementById("formRegistroPadre").addEventListener("submit", async (e) => {
         e.preventDefault();
         const nombre = document.getElementById("nombreRegistroPadreInput").value.trim();
@@ -2079,6 +2520,19 @@
           await consultarPensionesEstudiante(e.target.cedula.value.trim());
         });
       }
+
+      // ---- Ventanas del carrito: cerrar al tocar afuera o con Esc ----
+      document.getElementById("modalCarrito").addEventListener("click", (e) => {
+        if (e.target.id === "modalCarrito") cerrarCarrito();
+      });
+      document.getElementById("modalQuitar").addEventListener("click", (e) => {
+        if (e.target.id === "modalQuitar") cancelarQuitarPrenda();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (document.getElementById("modalQuitar").classList.contains("abierto")) cancelarQuitarPrenda();
+        else cerrarCarrito();
+      });
     });
 
     // ============ NAVEGACIÓN ============
@@ -2098,6 +2552,9 @@
       document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
         btn.classList.toggle("activo", btn.getAttribute("data-vista") === idVista);
       });
+
+      // Al volver a Inicio, los padres ven el aviso de pensión pendiente
+      if (idVista === "inicio" && rolActual === "tutor") revisarAvisoPension();
     }
 
     function mostrarVistaSimple(ocultar, mostrar) {
@@ -2127,6 +2584,23 @@
     }
 
     function cerrarSesion() {
+      // Vacía el carrito y las búsquedas
+      carritoUniformes = [];
+      cedulaCarrito = "";
+      itemPorQuitar = null;
+      actualizarInsigniaCarrito();
+      cerrarCarrito();
+      cancelarQuitarPrenda();
+      ["buscarAdminCedula", "buscarPagosCedula", "cedulaUniforme"].forEach((id) => {
+        const campo = document.getElementById(id);
+        if (campo) campo.value = "";
+      });
+      const aviso = document.getElementById("avisoPension");
+      if (aviso) {
+        aviso.classList.add("oculto");
+        aviso.innerHTML = "";
+      }
+
       usuarioActualClave = "";
       nombreTutorActual = "";
       cedulaTutorActual = "";
@@ -2336,37 +2810,187 @@
       await actualizarVistaAdmin();
     }
 
-    // ============ UNIFORMES ============
+    // ============ UNIFORMES Y CARRITO ============
     function actualizarCalculoUniforme() {
       const select = document.getElementById("prendaUniforme");
       const cantidad = parseInt(document.getElementById("cantidadUniforme").value) || 1;
       const option = select.options[select.selectedIndex];
       const precio = parseFloat(option.getAttribute("data-precio")) || 0;
-      document.getElementById("infoPrecio").textContent = `$${precio.toFixed(2)} c/u`;
+      document.getElementById("infoPrecio").textContent = precio > 0 ? `$${precio.toFixed(2)} c/u` : "Seleccione una prenda";
       document.getElementById("totalUniforme").textContent = `$${(precio * cantidad).toFixed(2)}`;
     }
 
-    async function registrarCompraUniforme() {
-      const select = document.getElementById("prendaUniforme");
-      const prenda = select.value;
-      const talla = document.getElementById("tallaUniforme").value;
-      const cantidad = parseInt(document.getElementById("cantidadUniforme").value) || 1;
+    function actualizarInsigniaCarrito() {
+      const total = carritoUniformes.reduce((suma, i) => suma + i.cantidad, 0);
+      const insignia = document.getElementById("insigniaCarrito");
+      if (!insignia) return;
+      insignia.textContent = total;
+      insignia.classList.toggle("oculto", total === 0);
+    }
 
+    function animarCarrito() {
+      const boton = document.getElementById("botonCarrito");
+      boton.classList.remove("carrito-pop");
+      void boton.offsetWidth; // reinicia la animación
+      boton.classList.add("carrito-pop");
+    }
+
+    // Botón "Agregar prenda al pedido": mete la prenda al carrito
+    function registrarCompraUniforme() {
+      const select = document.getElementById("prendaUniforme");
+      const selectTalla = document.getElementById("tallaUniforme");
+      const inputCantidad = document.getElementById("cantidadUniforme");
+      const cedula = document.getElementById("cedulaUniforme").value.trim();
+      const prenda = select.value;
+      const talla = selectTalla.value;
+      const cantidad = parseInt(inputCantidad.value, 10) || 0;
+
+      if (!/^[0-9]{10}$/.test(cedula)) {
+        mostrarNotificacion("Ingrese la cédula del estudiante (10 dígitos).");
+        return;
+      }
       if (!prenda || !talla) {
-        alert("Por favor seleccione una prenda y una talla.");
+        mostrarNotificacion("Por favor seleccione una prenda y una talla.");
+        return;
+      }
+      if (cantidad < 1) {
+        mostrarNotificacion("La cantidad debe ser al menos 1.");
+        return;
+      }
+      if (carritoUniformes.length > 0 && cedula !== cedulaCarrito) {
+        mostrarNotificacion("Su carrito tiene prendas de otro estudiante. Termine esa compra primero.");
         return;
       }
 
       const precio = parseFloat(select.options[select.selectedIndex].getAttribute("data-precio")) || 0;
-      await registrarTransaccion({
-        concepto: "Compra de Uniforme",
-        detalle: `${cantidad}x ${prenda} (Talla: ${talla})`,
-        monto: precio * cantidad
-      });
+      const existente = carritoUniformes.find((i) => i.prenda === prenda && i.talla === talla);
 
-      alert("Compra de uniforme agregada y registrada con éxito.");
-      document.getElementById("formularioUniformes").reset();
+      if (existente) {
+        existente.cantidad += cantidad;
+      } else {
+        carritoUniformes.push({ id: ++contadorItemsCarrito, prenda, talla, cantidad, precio });
+      }
+      cedulaCarrito = cedula;
+
+      select.value = "";
+      selectTalla.value = "";
+      inputCantidad.value = 1;
       actualizarCalculoUniforme();
+      actualizarInsigniaCarrito();
+      animarCarrito();
+      mostrarNotificacion(`${prenda} agregada al carrito.`);
+    }
+
+    function abrirCarrito() {
+      pintarCarrito();
+      document.getElementById("modalCarrito").classList.add("abierto");
+    }
+
+    function cerrarCarrito() {
+      const modal = document.getElementById("modalCarrito");
+      if (modal) modal.classList.remove("abierto");
+    }
+
+    function pintarCarrito() {
+      const lista = document.getElementById("listaCarrito");
+      const totalEl = document.getElementById("totalCarrito");
+      const btnTerminar = document.getElementById("btnTerminarCompra");
+
+      if (carritoUniformes.length === 0) {
+        lista.innerHTML = `<div class="carrito-vacio">Su carrito está vacío.<br>Agregue prendas para continuar.</div>`;
+        totalEl.textContent = "$0.00";
+        btnTerminar.disabled = true;
+        return;
+      }
+
+      let total = 0;
+      lista.innerHTML = carritoUniformes.map((i) => {
+        const subtotal = i.precio * i.cantidad;
+        total += subtotal;
+        return `
+          <div class="carrito-item">
+            <div class="carrito-item-info">
+              <strong>${esc(i.prenda)}</strong>
+              <small>${esc(i.talla)} · ${i.cantidad} x ${formatoDinero(i.precio)}</small>
+            </div>
+            <span class="carrito-item-precio">${formatoDinero(subtotal)}</span>
+            <button type="button" class="item-quitar" onclick="pedirQuitarPrenda(${i.id})" aria-label="Quitar prenda">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>`;
+      }).join("");
+
+      totalEl.textContent = formatoDinero(total);
+      btnTerminar.disabled = false;
+    }
+
+    function pedirQuitarPrenda(id) {
+      const item = carritoUniformes.find((i) => i.id === id);
+      if (!item) return;
+      itemPorQuitar = id;
+      document.getElementById("nombrePrendaQuitar").textContent = `${item.prenda} (${item.talla}) x ${item.cantidad}`;
+      document.getElementById("modalQuitar").classList.add("abierto");
+    }
+
+    function cancelarQuitarPrenda() {
+      itemPorQuitar = null;
+      const modal = document.getElementById("modalQuitar");
+      if (modal) modal.classList.remove("abierto");
+    }
+
+    function confirmarQuitarPrenda() {
+      carritoUniformes = carritoUniformes.filter((i) => i.id !== itemPorQuitar);
+      if (carritoUniformes.length === 0) cedulaCarrito = "";
+      cancelarQuitarPrenda();
+      pintarCarrito();
+      actualizarInsigniaCarrito();
+      mostrarNotificacion("Prenda quitada de tu lista.");
+    }
+
+    async function terminarCompraUniformes() {
+      if (carritoUniformes.length === 0) {
+        mostrarNotificacion("Su carrito está vacío.");
+        return;
+      }
+      if (!db) {
+        mostrarNotificacion("No hay conexión con la base de datos.");
+        return;
+      }
+
+      const btn = document.getElementById("btnTerminarCompra");
+      btn.disabled = true;
+
+      const total = carritoUniformes.reduce((suma, i) => suma + i.precio * i.cantidad, 0);
+      const detalle = carritoUniformes
+        .map((i) => `${i.cantidad}x ${i.prenda} (Talla: ${i.talla})`)
+        .join(", ");
+
+      const { error } = await db.from("transacciones").insert([{
+        fecha_hora: obtenerFechaHoraExacta(),
+        titular: nombreTutorActual || "Tutor/a",
+        cedula: cedulaCarrito,
+        concepto: "Compra de Uniformes",
+        detalle: detalle,
+        cuenta_censurada: censurarCuenta("9876543210123456"),
+        monto: total,
+        estado: "Completado",
+        tutor_id: usuarioActualClave
+      }]);
+
+      if (error) {
+        mostrarNotificacion("Error al guardar la compra: " + error.message);
+        btn.disabled = false;
+        return;
+      }
+
+      carritoUniformes = [];
+      cedulaCarrito = "";
+      actualizarInsigniaCarrito();
+      cerrarCarrito();
+      btn.disabled = false;
+      await actualizarVistaRegistrosPadre();
+      mostrarNotificacion("Compra de uniformes registrada con éxito.");
+      cambiarVistaActiva("registros");
     }
 
     // ============ LIBROS ============
@@ -2392,45 +3016,67 @@
       document.getElementById("precioLibros").textContent = "$0.00";
     }
 
-    // ============ PANEL ADMINISTRATIVO ============
+    // ============ PANEL ADMINISTRATIVO (CON BÚSQUEDA) ============
     async function actualizarVistaAdmin() {
       if (!db) return;
+
+      const [resEstudiantes, resTransacciones] = await Promise.all([
+        db.from("estudiantes").select("*").order("id", { ascending: false }),
+        db.from("transacciones").select("*").order("id", { ascending: false })
+      ]);
+
+      estudiantesAdmin = resEstudiantes.error ? [] : (resEstudiantes.data || []);
+      transaccionesAdmin = resTransacciones.error ? [] : (resTransacciones.data || []);
+
+      let pensionesPagadas = 0;
+      estudiantesAdmin.forEach((est) => {
+        (est.pensiones || []).forEach((p) => { if (p.pagado) pensionesPagadas++; });
+      });
+
+      // Valor registrado = suma de TODOS los montos (matrículas, pensiones, uniformes y libros)
+      const valorTotal = transaccionesAdmin.reduce((suma, t) => suma + (parseFloat(t.monto) || 0), 0);
+
+      document.getElementById("totalMatriculas").textContent = estudiantesAdmin.length;
+      document.getElementById("totalImporte").textContent = formatoDinero(valorTotal);
+      document.getElementById("totalPensiones").textContent = pensionesPagadas;
+
+      pintarTablaAdmin();
+    }
+
+    function pintarTablaAdmin() {
       const tabla = document.getElementById("tablaMatriculas");
       if (!tabla) return;
 
-      const { data: estudiantes, error } = await db
-        .from("estudiantes")
-        .select("*")
-        .order("id", { ascending: false });
+      const entrada = document.getElementById("buscarAdminCedula");
+      const q = entrada ? entrada.value.trim() : "";
+      const lista = q
+        ? estudiantesAdmin.filter((e) => String(e.cedula).includes(q))
+        : estudiantesAdmin;
 
-      if (error || !estudiantes || estudiantes.length === 0) {
-        tabla.innerHTML = `<tr><td colspan="6">Todavía no hay registros de estudiantes.</td></tr>`;
-        document.getElementById("totalMatriculas").textContent = "0";
-        document.getElementById("totalImporte").textContent = "$0.00";
-        document.getElementById("totalPensiones").textContent = "0";
+      const conteo = document.getElementById("conteoAdmin");
+      if (conteo) {
+        conteo.textContent = q
+          ? `${lista.length} resultado(s) para la cédula "${q}"`
+          : `${estudiantesAdmin.length} estudiante(s) registrado(s)`;
+      }
+
+      if (lista.length === 0) {
+        tabla.innerHTML = `<tr><td colspan="6">${q ? "No se encontró ningún estudiante con esa cédula." : "Todavía no hay registros de estudiantes."}</td></tr>`;
         return;
       }
 
-      let pensionesPagadas = 0;
-      let html = "";
-      estudiantes.forEach((est) => {
-        (est.pensiones || []).forEach((p) => { if (p.pagado) pensionesPagadas++; });
+      tabla.innerHTML = lista.map((est) => {
         const cedulaSegura = String(est.cedula).replace(/\D/g, "");
-        html += `
+        return `
           <tr>
             <td>${esc(est.cedula)}</td>
             <td><strong>${esc(est.nombres)} ${esc(est.apellidos)}</strong><br><small class="detalle-resumen">Rep: ${esc(est.representante)}</small></td>
             <td>${esc(est.curso)}</td>
-            <td>$${VALOR_MATRICULA.toFixed(2)}</td>
+            <td>${formatoDinero(VALOR_MATRICULA)}</td>
             <td><span class="estado-pagado">Matriculado</span></td>
             <td><button type="button" class="tabla-accion" onclick="eliminarEstudiante('${cedulaSegura}')">Eliminar</button></td>
           </tr>`;
-      });
-      tabla.innerHTML = html;
-
-      document.getElementById("totalMatriculas").textContent = estudiantes.length;
-      document.getElementById("totalImporte").textContent = `$${(estudiantes.length * VALOR_MATRICULA).toFixed(2)}`;
-      document.getElementById("totalPensiones").textContent = pensionesPagadas;
+      }).join("");
     }
 
     async function eliminarEstudiante(cedula) {
@@ -2444,37 +3090,103 @@
       alert("Estudiante eliminado correctamente.");
     }
 
-    // ============ AUDITORÍA DE PAGOS ============
+    // ============ AUDITORÍA DE PAGOS (CON BÚSQUEDA Y TOTAL) ============
     async function actualizarVistaComprobacionSecretaria() {
       if (!db) return;
       const tabla = document.getElementById("tablaComprobacionSecretaria");
       if (!tabla) return;
 
-      const { data: historial, error } = await db
+      const { data, error } = await db
         .from("transacciones")
         .select("*")
         .order("id", { ascending: false });
 
-      if (error || !historial || historial.length === 0) {
-        tabla.innerHTML = `<tr><td colspan="7">No hay transacciones registradas en el sistema aún.</td></tr>`;
+      transaccionesAdmin = error ? [] : (data || []);
+      pintarTablaPagos();
+    }
+
+    function pintarTablaPagos() {
+      const tabla = document.getElementById("tablaComprobacionSecretaria");
+      const resumen = document.getElementById("resumenBusquedaPagos");
+      if (!tabla) return;
+
+      const entrada = document.getElementById("buscarPagosCedula");
+      const q = entrada ? entrada.value.trim() : "";
+
+      // Busca por la cédula registrada o por la cédula escrita en el detalle (ej. libros)
+      const lista = q
+        ? transaccionesAdmin.filter((t) =>
+            String(t.cedula || "").includes(q) || String(t.detalle || "").includes(q))
+        : transaccionesAdmin;
+
+      if (lista.length === 0) {
+        tabla.innerHTML = `<tr><td colspan="7">${q ? "No hay trámites registrados para esa cédula." : "No hay transacciones registradas en el sistema aún."}</td></tr>`;
+      } else {
+        tabla.innerHTML = lista.map((t) => {
+          const monto = parseFloat(t.monto) || 0;
+          return `
+            <tr>
+              <td><small class="detalle-resumen">${esc(t.fecha_hora)}</small></td>
+              <td><strong>${esc(t.titular)}</strong></td>
+              <td>${esc(t.cedula)}</td>
+              <td>${esc(t.concepto)}<br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
+              <td><code>${esc(t.cuenta_censurada)}</code></td>
+              <td class="estado-pagado">${formatoDinero(monto)}</td>
+              <td><span class="estado-pagado">${esc(t.estado)}</span></td>
+            </tr>`;
+        }).join("");
+      }
+
+      if (!resumen) return;
+      if (!q) {
+        resumen.classList.add("oculto");
         return;
       }
 
-      let html = "";
-      historial.forEach((t) => {
-        const montoNum = parseFloat(t.monto) || 0;
-        html += `
-          <tr>
-            <td><small class="detalle-resumen">${esc(t.fecha_hora)}</small></td>
-            <td><strong>${esc(t.titular)}</strong></td>
-            <td>${esc(t.cedula)}</td>
-            <td>${esc(t.concepto)}<br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
-            <td><code>${esc(t.cuenta_censurada)}</code></td>
-            <td class="estado-pagado">$${montoNum.toFixed(2)}</td>
-            <td><span class="estado-pagado">${esc(t.estado)}</span></td>
-          </tr>`;
-      });
-      tabla.innerHTML = html;
+      const totalPagado = lista.reduce((suma, t) => suma + (parseFloat(t.monto) || 0), 0);
+      const estudiante = estudiantesAdmin.find((e) => String(e.cedula) === q);
+      const nombre = estudiante ? `${esc(estudiante.nombres)} ${esc(estudiante.apellidos)}` : `Cédula ${esc(q)}`;
+
+      resumen.innerHTML = `
+        <div><strong>${nombre}</strong><br>${lista.length} trámite(s) encontrado(s)</div>
+        <div style="text-align:right">Total pagado<br><strong>${formatoDinero(totalPagado)}</strong></div>`;
+      resumen.classList.remove("oculto");
+    }
+
+    // ============ AVISO DE PENSIÓN PENDIENTE (PADRES) ============
+    async function revisarAvisoPension() {
+      const caja = document.getElementById("avisoPension");
+      if (!caja) return;
+      caja.classList.add("oculto");
+      caja.innerHTML = "";
+      if (rolActual !== "tutor" || !db || !usuarioActualClave) return;
+
+      // Mes que se avisa: el mes que llega dentro de 3 días (o el actual si sigue pendiente)
+      const limite = new Date();
+      limite.setDate(limite.getDate() + 3);
+      const mesAviso = NOMBRES_MES[limite.getMonth()];
+
+      const { data, error } = await db
+        .from("estudiantes")
+        .select("nombres, apellidos, pensiones")
+        .eq("tutor_id", usuarioActualClave);
+
+      if (error || !data) return;
+
+      const pendientes = data.filter((e) =>
+        (e.pensiones || []).some((p) => p.mes === mesAviso && !p.pagado));
+      if (pendientes.length === 0) return;
+
+      const nombres = pendientes.map((e) => `${esc(e.nombres)} ${esc(e.apellidos)}`).join(", ");
+
+      caja.innerHTML = `
+        <svg class="aviso-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <div class="aviso-texto">
+          <h4>Pensión de ${mesAviso} pendiente de pago</h4>
+          <p>Recuerde cancelar con tiempo la pensión de ${mesAviso} de <strong>${nombres}</strong>, para que el/la estudiante no tenga inconvenientes para asistir al colegio.</p>
+        </div>
+        <button type="button" class="boton boton-verde" onclick="cambiarVistaActiva('pension')">Ir a pensiones →</button>`;
+      caja.classList.remove("oculto");
     }
   </script>
 </body>
