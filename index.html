@@ -1567,16 +1567,76 @@
       document.getElementById("tabRegistrarsePadre").classList.toggle("activa", esRegistro);
 
       document.getElementById("formLoginPadre").classList.toggle("oculto", esRegistro);
-      document.getElementById("formRegistroPadre").classList.toggle("oculto", !esRegistro);
+     document.getElementById("formRegistroPadre").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const nombre = document.getElementById("nombreRegistroPadreInput").value.trim();
+  const cedula = document.getElementById("cedulaRegistroPadreInput").value.trim();
+  const clave = document.getElementById("claveRegistroPadreInput").value;
 
-      document.getElementById("tituloAccesoPadre").textContent = esRegistro
-        ? "Crear Cuenta de Tutor/a"
-        : "Iniciar Sesión";
+  if (!nombre || !/^[0-9]{10}$/.test(cedula) || clave.length < 6) {
+    mostrarNotificacion("Complete su nombre, una cédula de 10 dígitos y una clave de 6+ caracteres.");
+    return;
+  }
 
-      document.getElementById("subtituloAccesoPadre").textContent = esRegistro
-        ? "Registre su nombre completo, cédula y contraseña para acceder desde cualquier dispositivo."
-        : "Ingrese con su nombre de usuario o número de cédula y su contraseña.";
-    }
+  if (!db) {
+    mostrarNotificacion("Configure primero la URL y KEY de su nuevo proyecto de Supabase.");
+    return;
+  }
+
+  // 1. Verificar si ya existe la cédula
+  const { data: porCedula, error: errorCedula } = await db
+    .from("tutores_portal")
+    .select("id")
+    .eq("cedula", cedula)
+    .maybeSingle();
+
+  if (errorCedula) {
+    mostrarNotificacion("Error al verificar cédula: " + errorCedula.message);
+    return;
+  }
+
+  if (porCedula) {
+    mostrarNotificacion("Ya existe una cuenta registrada con ese número de cédula.");
+    return;
+  }
+
+  // 2. Verificar si ya existe el nombre completo
+  const { data: porNombre, error: errorNombre } = await db
+    .from("tutores_portal")
+    .select("id")
+    .ilike("nombre_completo", nombre)
+    .maybeSingle();
+
+  if (errorNombre) {
+    mostrarNotificacion("Error al verificar nombre: " + errorNombre.message);
+    return;
+  }
+
+  if (porNombre) {
+    mostrarNotificacion("Ya existe una cuenta registrada con ese nombre completo.");
+    return;
+  }
+
+  // 3. Insertar nueva cuenta
+  const { error: errorInsert } = await db
+    .from("tutores_portal")
+    .insert([{
+      nombre_completo: nombre,
+      cedula: cedula,
+      clave: clave,
+      rol: "tutor"
+    }]);
+
+  if (errorInsert) {
+    mostrarNotificacion("No se pudo crear la cuenta: " + errorInsert.message);
+    return;
+  }
+
+  e.target.reset();
+  cambiarModoPadre("login");
+  document.getElementById("identificadorPadreInput").value = nombre;
+  mostrarNotificacion("Cuenta creada con éxito. Ya puede iniciar sesión desde cualquier dispositivo.");
+});
 
     // ============ INICIO Y EVENTOS ============
     document.addEventListener("DOMContentLoaded", () => {
