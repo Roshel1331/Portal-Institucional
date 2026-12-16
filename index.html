@@ -660,11 +660,7 @@
       margin-top: 20px;
     }
 
-    .acciones-login {
-      justify-content: space-between;
-      margin-top: 24px;
-    }
-
+    .acciones-login,
     .acciones-entre {
       justify-content: space-between;
       margin-top: 24px;
@@ -1499,11 +1495,11 @@
   </div>
 
   <script>
-    // ============ CONEXIÓN A SUPABASE (REEMPLAZAR AL CREAR EL NUEVO PROYECTO) ============
-    const SUPABASE_URL = "https://pxbxqnmkisnpzayufruq.supabase.co/rest/v1/";
-    const SUPABASE_KEY = "sb_publishable_M4n-2xYZNQr-Vl5hXs7vew_2iNwny3R";
+    // ============ CONEXIÓN A SUPABASE (PEGA AQUÍ TUS CREDENCIALES) ============
+    const SUPABASE_URL = "TU_NUEVA_SUPABASE_URL";
+    const SUPABASE_KEY = "TU_NUEVA_SUPABASE_KEY";
     const db = (SUPABASE_URL.startsWith("http") && SUPABASE_KEY.length > 10)
-      ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
       : null;
 
     // ============ CREDENCIALES ÚNICAS DE SECRETARÍA ============
@@ -1522,10 +1518,10 @@
     const VISTAS_TUTOR = ["inicio", "matricula", "pension", "uniformes", "libros", "registros"];
     const VISTAS_STAFF = ["admin", "comprobacion-pagos"];
 
-    let usuarioActualClave = ""; // Identificador único para historial (cédula o usuario)
+    let usuarioActualClave = "";
     let nombreTutorActual = "";
     let cedulaTutorActual = "";
-    let rolActual = ""; // "tutor", "staff" o "" (sin sesión)
+    let rolActual = "";
 
     // ============ UTILIDADES ============
     function esc(texto) {
@@ -1567,76 +1563,16 @@
       document.getElementById("tabRegistrarsePadre").classList.toggle("activa", esRegistro);
 
       document.getElementById("formLoginPadre").classList.toggle("oculto", esRegistro);
-     document.getElementById("formRegistroPadre").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const nombre = document.getElementById("nombreRegistroPadreInput").value.trim();
-  const cedula = document.getElementById("cedulaRegistroPadreInput").value.trim();
-  const clave = document.getElementById("claveRegistroPadreInput").value;
+      document.getElementById("formRegistroPadre").classList.toggle("oculto", !esRegistro);
 
-  if (!nombre || !/^[0-9]{10}$/.test(cedula) || clave.length < 6) {
-    mostrarNotificacion("Complete su nombre, una cédula de 10 dígitos y una clave de 6+ caracteres.");
-    return;
-  }
+      document.getElementById("tituloAccesoPadre").textContent = esRegistro
+        ? "Crear Cuenta de Tutor/a"
+        : "Iniciar Sesión";
 
-  if (!db) {
-    mostrarNotificacion("Configure primero la URL y KEY de su nuevo proyecto de Supabase.");
-    return;
-  }
-
-  // 1. Verificar si ya existe la cédula
-  const { data: porCedula, error: errorCedula } = await db
-    .from("tutores_portal")
-    .select("id")
-    .eq("cedula", cedula)
-    .maybeSingle();
-
-  if (errorCedula) {
-    mostrarNotificacion("Error al verificar cédula: " + errorCedula.message);
-    return;
-  }
-
-  if (porCedula) {
-    mostrarNotificacion("Ya existe una cuenta registrada con ese número de cédula.");
-    return;
-  }
-
-  // 2. Verificar si ya existe el nombre completo
-  const { data: porNombre, error: errorNombre } = await db
-    .from("tutores_portal")
-    .select("id")
-    .ilike("nombre_completo", nombre)
-    .maybeSingle();
-
-  if (errorNombre) {
-    mostrarNotificacion("Error al verificar nombre: " + errorNombre.message);
-    return;
-  }
-
-  if (porNombre) {
-    mostrarNotificacion("Ya existe una cuenta registrada con ese nombre completo.");
-    return;
-  }
-
-  // 3. Insertar nueva cuenta
-  const { error: errorInsert } = await db
-    .from("tutores_portal")
-    .insert([{
-      nombre_completo: nombre,
-      cedula: cedula,
-      clave: clave,
-      rol: "tutor"
-    }]);
-
-  if (errorInsert) {
-    mostrarNotificacion("No se pudo crear la cuenta: " + errorInsert.message);
-    return;
-  }
-
-  e.target.reset();
-  cambiarModoPadre("login");
-  document.getElementById("identificadorPadreInput").value = nombre;
-  mostrarNotificacion("Cuenta creada con éxito. Ya puede iniciar sesión desde cualquier dispositivo.");
-});
+      document.getElementById("subtituloAccesoPadre").textContent = esRegistro
+        ? "Registre su nombre completo, cédula y contraseña para acceder desde cualquier dispositivo."
+        : "Ingrese con su nombre de usuario o número de cédula y su contraseña.";
+    }
 
     // ============ INICIO Y EVENTOS ============
     document.addEventListener("DOMContentLoaded", () => {
@@ -1649,7 +1585,7 @@
         el.addEventListener("click", () => cambiarVistaActiva(el.getAttribute("data-ir")));
       });
 
-      // ---- Registro de Padres / Tutores (Nombre completo + Cédula + Contraseña) ----
+      // ---- Registro de Padres / Tutores (Consultas separadas para evitar error en URL) ----
       document.getElementById("formRegistroPadre").addEventListener("submit", async (e) => {
         e.preventDefault();
         const nombre = document.getElementById("nombreRegistroPadreInput").value.trim();
@@ -1666,22 +1602,41 @@
           return;
         }
 
-        // Verifica si ya existe el nombre o la cédula en la tabla tutores_portal
-        const { data: existentes, error: errorConsulta } = await db
+        // 1. Verificar si ya existe la cédula
+        const { data: porCedula, error: errorCedula } = await db
           .from("tutores_portal")
-          .select("id, nombre_completo, cedula")
-          .or(`cedula.eq.${cedula},nombre_completo.ilike.${nombre}`);
+          .select("id")
+          .eq("cedula", cedula)
+          .maybeSingle();
 
-        if (errorConsulta) {
-          mostrarNotificacion("Error al verificar cuenta en Supabase: " + errorConsulta.message);
+        if (errorCedula) {
+          mostrarNotificacion("Error al verificar cédula: " + errorCedula.message);
           return;
         }
 
-        if (existentes && existentes.length > 0) {
-          mostrarNotificacion("Ya existe una cuenta registrada con ese nombre o número de cédula.");
+        if (porCedula) {
+          mostrarNotificacion("Ya existe una cuenta registrada con ese número de cédula.");
           return;
         }
 
+        // 2. Verificar si ya existe el nombre completo
+        const { data: porNombre, error: errorNombre } = await db
+          .from("tutores_portal")
+          .select("id")
+          .ilike("nombre_completo", nombre)
+          .maybeSingle();
+
+        if (errorNombre) {
+          mostrarNotificacion("Error al verificar nombre: " + errorNombre.message);
+          return;
+        }
+
+        if (porNombre) {
+          mostrarNotificacion("Ya existe una cuenta registrada con ese nombre completo.");
+          return;
+        }
+
+        // 3. Insertar nueva cuenta
         const { error: errorInsert } = await db
           .from("tutores_portal")
           .insert([{
@@ -1738,12 +1693,12 @@
         aplicarMenuPorRol("tutor");
         document.getElementById("menuPrincipal").classList.remove("oculto");
         cambiarVistaActiva("inicio");
-        actualizarVistaRegistrosPadre();
+        await actualizarVistaRegistrosPadre();
         mostrarNotificacion(`Bienvenido/a, ${tutor.nombre_completo}`);
       });
 
       // ---- Login Secretaría (Usuario único y Contraseña única) ----
-      document.getElementById("formLoginSecretaria").addEventListener("submit", (e) => {
+      document.getElementById("formLoginSecretaria").addEventListener("submit", async (e) => {
         e.preventDefault();
         const usuario = document.getElementById("usuarioSecretariaInput").value.trim();
         const clave = document.getElementById("claveSecretariaInput").value;
@@ -1759,8 +1714,8 @@
         aplicarMenuPorRol("staff");
         document.getElementById("menuPrincipal").classList.remove("oculto");
         cambiarVistaActiva("admin");
-        actualizarVistaAdmin();
-        actualizarVistaComprobacionSecretaria();
+        await actualizarVistaAdmin();
+        await actualizarVistaComprobacionSecretaria();
         mostrarNotificacion("Acceso administrativo concedido.");
       });
 
@@ -1787,18 +1742,18 @@
       // ---- Matrícula ----
       const formMatricula = document.getElementById("formMatricula");
       if (formMatricula) {
-        formMatricula.addEventListener("submit", (e) => {
+        formMatricula.addEventListener("submit", async (e) => {
           e.preventDefault();
-          registrarMatriculaEstudiante(e.target);
+          await registrarMatriculaEstudiante(e.target);
         });
       }
 
       // ---- Consulta de pensiones ----
       const formConsulta = document.getElementById("formConsulta");
       if (formConsulta) {
-        formConsulta.addEventListener("submit", (e) => {
+        formConsulta.addEventListener("submit", async (e) => {
           e.preventDefault();
-          consultarPensionesEstudiante(e.target.cedula.value.trim());
+          await consultarPensionesEstudiante(e.target.cedula.value.trim());
         });
       }
     });
@@ -1863,95 +1818,112 @@
       mostrarNotificacion("Sesión cerrada correctamente.");
     }
 
-    // ============ REGISTRO DE TRANSACCIONES ============
-    function registrarTransaccion(datosPago) {
-      if (!usuarioActualClave) return;
-      const claveHistorial = `historial_${usuarioActualClave}`;
-      const historialPadre = JSON.parse(localStorage.getItem(claveHistorial)) || [];
+    // ============ REGISTRO DE TRANSACCIONES EN SUPABASE ============
+    async function registrarTransaccion(datosPago) {
+      if (!usuarioActualClave || !db) return;
 
       const nueva = {
-        fechaHora: obtenerFechaHoraExacta(),
+        fecha_hora: obtenerFechaHoraExacta(),
         titular: nombreTutorActual || datosPago.titular || "Tutor/a",
         cedula: datosPago.cedula || cedulaTutorActual || "N/A",
         concepto: datosPago.concepto,
         detalle: datosPago.detalle,
-        cuentaCensurada: censurarCuenta(datosPago.numeroCuenta || "9876543210123456"),
+        cuenta_censurada: censurarCuenta(datosPago.numeroCuenta || "9876543210123456"),
         monto: parseFloat(datosPago.monto),
-        estado: "Completado"
+        estado: "Completado",
+        tutor_id: usuarioActualClave
       };
 
-      historialPadre.push(nueva);
-      localStorage.setItem(claveHistorial, JSON.stringify(historialPadre));
+      const { error } = await db.from("transacciones").insert([nueva]);
+      if (error) {
+        mostrarNotificacion("Error al guardar transacción: " + error.message);
+        return;
+      }
 
-      const historialGeneral = JSON.parse(localStorage.getItem("historial_general_colegio")) || [];
-      historialGeneral.push(nueva);
-      localStorage.setItem("historial_general_colegio", JSON.stringify(historialGeneral));
-
-      actualizarVistaRegistrosPadre();
-      actualizarVistaComprobacionSecretaria();
+      await actualizarVistaRegistrosPadre();
+      await actualizarVistaComprobacionSecretaria();
     }
 
     // ============ HISTORIAL DEL TUTOR ============
-    function actualizarVistaRegistrosPadre() {
-      if (!usuarioActualClave) return;
-      const historial = JSON.parse(localStorage.getItem(`historial_${usuarioActualClave}`)) || [];
+    async function actualizarVistaRegistrosPadre() {
+      if (!usuarioActualClave || !db) return;
       const totalGastadoEl = document.getElementById("padreTotalGastado");
       const totalTransaccionesEl = document.getElementById("padreTotalTransacciones");
       const tabla = document.getElementById("tablaHistorialPadre");
       if (!tabla) return;
 
-      let totalGastado = 0;
-      if (historial.length === 0) {
+      const { data: historial, error } = await db
+        .from("transacciones")
+        .select("*")
+        .eq("tutor_id", usuarioActualClave)
+        .order("id", { ascending: false });
+
+      if (error || !historial || historial.length === 0) {
         tabla.innerHTML = `<tr><td colspan="7">No hay pagos o compras registradas aún.</td></tr>`;
-      } else {
-        let html = "";
-        historial.forEach((t) => {
-          totalGastado += t.monto;
-          html += `
-            <tr>
-              <td><small class="detalle-resumen">${esc(t.fechaHora)}</small></td>
-              <td>${esc(t.titular)}</td>
-              <td>${esc(t.cedula)}</td>
-              <td><strong>${esc(t.concepto)}</strong><br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
-              <td><code>${esc(t.cuentaCensurada)}</code></td>
-              <td class="estado-pagado">$${t.monto.toFixed(2)}</td>
-              <td><span class="estado-pagado">${esc(t.estado)}</span></td>
-            </tr>`;
-        });
-        tabla.innerHTML = html;
+        if (totalGastadoEl) totalGastadoEl.textContent = "$0.00";
+        if (totalTransaccionesEl) totalTransaccionesEl.textContent = "0";
+        return;
       }
+
+      let totalGastado = 0;
+      let html = "";
+      historial.forEach((t) => {
+        const montoNum = parseFloat(t.monto) || 0;
+        totalGastado += montoNum;
+        html += `
+          <tr>
+            <td><small class="detalle-resumen">${esc(t.fecha_hora)}</small></td>
+            <td>${esc(t.titular)}</td>
+            <td>${esc(t.cedula)}</td>
+            <td><strong>${esc(t.concepto)}</strong><br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
+            <td><code>${esc(t.cuenta_censurada)}</code></td>
+            <td class="estado-pagado">$${montoNum.toFixed(2)}</td>
+            <td><span class="estado-pagado">${esc(t.estado)}</span></td>
+          </tr>`;
+      });
+      tabla.innerHTML = html;
       if (totalGastadoEl) totalGastadoEl.textContent = `$${totalGastado.toFixed(2)}`;
       if (totalTransaccionesEl) totalTransaccionesEl.textContent = historial.length;
     }
 
     // ============ MATRÍCULAS ============
-    function registrarMatriculaEstudiante(form) {
+    async function registrarMatriculaEstudiante(form) {
+      if (!db) return;
       const formData = new FormData(form);
-      const cedula = formData.get("cedula");
+      const cedula = formData.get("cedula").trim();
 
-      const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
-      if (estudiantes.some((est) => est.cedula === cedula)) {
+      const { data: existente } = await db
+        .from("estudiantes")
+        .select("id")
+        .eq("cedula", cedula)
+        .maybeSingle();
+
+      if (existente) {
         alert("Ya existe un estudiante registrado con esta cédula.");
         return;
       }
 
       const nuevo = {
         cedula,
-        fechaNacimiento: formData.get("fechaNacimiento"),
-        nombres: formData.get("nombres"),
-        apellidos: formData.get("apellidos"),
+        fecha_nacimiento: formData.get("fechaNacimiento"),
+        nombres: formData.get("nombres").trim(),
+        apellidos: formData.get("apellidos").trim(),
         curso: formData.get("curso"),
-        representante: nombreTutorActual || formData.get("representante"),
-        correo: formData.get("correo"),
-        telefono: formData.get("telefono"),
-        matriculaPagada: true,
-        pensiones: MESES.map((mes) => ({ mes, pagado: false }))
+        representante: nombreTutorActual || formData.get("representante").trim(),
+        correo: formData.get("correo").trim(),
+        telefono: formData.get("telefono").trim(),
+        matricula_pagada: true,
+        pensiones: MESES.map((mes) => ({ mes, pagado: false })),
+        tutor_id: usuarioActualClave
       };
 
-      estudiantes.push(nuevo);
-      localStorage.setItem("estudiantes_colegio", JSON.stringify(estudiantes));
+      const { error } = await db.from("estudiantes").insert([nuevo]);
+      if (error) {
+        alert("No se pudo registrar la matrícula: " + error.message);
+        return;
+      }
 
-      registrarTransaccion({
+      await registrarTransaccion({
         titular: nuevo.representante,
         cedula,
         concepto: "Matrícula Escolar",
@@ -1959,19 +1931,24 @@
         monto: VALOR_MATRICULA
       });
 
-      alert("Matrícula registrada exitosamente.");
+      alert("Matrícula registrada exitosamente en la nube.");
       form.reset();
       cambiarVistaActiva("inicio");
-      actualizarVistaAdmin();
+      await actualizarVistaAdmin();
     }
 
     // ============ PENSIONES ============
-    function consultarPensionesEstudiante(cedula) {
-      const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
-      const estudiante = estudiantes.find((est) => est.cedula === cedula);
+    async function consultarPensionesEstudiante(cedula) {
+      if (!db) return;
       const contenedor = document.getElementById("resultadoPension");
 
-      if (!estudiante) {
+      const { data: estudiante, error } = await db
+        .from("estudiantes")
+        .select("*")
+        .eq("cedula", cedula)
+        .maybeSingle();
+
+      if (error || !estudiante) {
         contenedor.innerHTML = `<p class="estado-pendiente">No se encontró ningún estudiante con la cédula ${esc(cedula)}.</p>`;
         contenedor.classList.remove("oculto");
         return;
@@ -1979,7 +1956,7 @@
 
       const cedulaSegura = String(estudiante.cedula).replace(/\D/g, "");
       let htmlMeses = "";
-      estudiante.pensiones.forEach((p, index) => {
+      (estudiante.pensiones || []).forEach((p, index) => {
         htmlMeses += `
           <div class="mes" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 10px 14px; background: var(--fondo); border-radius: 8px; border: 1px solid var(--borde);">
             <div><strong>${esc(p.mes)}</strong><br><small class="detalle-resumen">$50,00</small></div>
@@ -1997,26 +1974,41 @@
       contenedor.classList.remove("oculto");
     }
 
-    function pagarPension(cedula, indexMes) {
-      const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
-      const i = estudiantes.findIndex((est) => est.cedula === cedula);
-      if (i === -1) return;
+    async function pagarPension(cedula, indexMes) {
+      if (!db) return;
+      const { data: estudiante, error } = await db
+        .from("estudiantes")
+        .select("*")
+        .eq("cedula", cedula)
+        .maybeSingle();
 
-      estudiantes[i].pensiones[indexMes].pagado = true;
-      localStorage.setItem("estudiantes_colegio", JSON.stringify(estudiantes));
+      if (error || !estudiante) return;
 
-      const mes = estudiantes[i].pensiones[indexMes].mes;
-      registrarTransaccion({
-        titular: estudiantes[i].representante,
+      const pensionesActualizadas = [...estudiante.pensiones];
+      pensionesActualizadas[indexMes].pagado = true;
+      const mes = pensionesActualizadas[indexMes].mes;
+
+      const { error: errorUpdate } = await db
+        .from("estudiantes")
+        .update({ pensiones: pensionesActualizadas })
+        .eq("cedula", cedula);
+
+      if (errorUpdate) {
+        alert("Error al registrar el pago: " + errorUpdate.message);
+        return;
+      }
+
+      await registrarTransaccion({
+        titular: estudiante.representante,
         cedula,
         concepto: "Pago de Pensión",
-        detalle: `Mensualidad de ${mes} - ${estudiantes[i].nombres} ${estudiantes[i].apellidos}`,
+        detalle: `Mensualidad de ${mes} - ${estudiante.nombres} ${estudiante.apellidos}`,
         monto: VALOR_PENSION
       });
 
       alert(`Pensión de ${mes} pagada con éxito.`);
-      consultarPensionesEstudiante(cedula);
-      actualizarVistaAdmin();
+      await consultarPensionesEstudiante(cedula);
+      await actualizarVistaAdmin();
     }
 
     // ============ UNIFORMES ============
@@ -2029,7 +2021,7 @@
       document.getElementById("totalUniforme").textContent = `$${(precio * cantidad).toFixed(2)}`;
     }
 
-    function registrarCompraUniforme() {
+    async function registrarCompraUniforme() {
       const select = document.getElementById("prendaUniforme");
       const prenda = select.value;
       const talla = document.getElementById("tallaUniforme").value;
@@ -2041,7 +2033,7 @@
       }
 
       const precio = parseFloat(select.options[select.selectedIndex].getAttribute("data-precio")) || 0;
-      registrarTransaccion({
+      await registrarTransaccion({
         concepto: "Compra de Uniforme",
         detalle: `${cantidad}x ${prenda} (Talla: ${talla})`,
         monto: precio * cantidad
@@ -2053,7 +2045,7 @@
     }
 
     // ============ LIBROS ============
-    function registrarCompraLibros() {
+    async function registrarCompraLibros() {
       const selectCurso = document.getElementById("cursoLibros");
       const estudiante = document.getElementById("estudianteLibros").value.trim();
       const curso = selectCurso.value;
@@ -2064,7 +2056,7 @@
         return;
       }
 
-      registrarTransaccion({
+      await registrarTransaccion({
         concepto: "Adquisición de Libros",
         detalle: `Paquete de textos para ${estudiante} (${curso})`,
         monto: precio
@@ -2076,69 +2068,84 @@
     }
 
     // ============ PANEL ADMINISTRATIVO ============
-    function actualizarVistaAdmin() {
-      const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
+    async function actualizarVistaAdmin() {
+      if (!db) return;
       const tabla = document.getElementById("tablaMatriculas");
       if (!tabla) return;
 
-      let pensionesPagadas = 0;
-      if (estudiantes.length === 0) {
+      const { data: estudiantes, error } = await db
+        .from("estudiantes")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error || !estudiantes || estudiantes.length === 0) {
         tabla.innerHTML = `<tr><td colspan="6">Todavía no hay registros de estudiantes.</td></tr>`;
-      } else {
-        let html = "";
-        estudiantes.forEach((est, index) => {
-          est.pensiones.forEach((p) => { if (p.pagado) pensionesPagadas++; });
-          html += `
-            <tr>
-              <td>${esc(est.cedula)}</td>
-              <td><strong>${esc(est.nombres)} ${esc(est.apellidos)}</strong><br><small class="detalle-resumen">Rep: ${esc(est.representante)}</small></td>
-              <td>${esc(est.curso)}</td>
-              <td>$${VALOR_MATRICULA.toFixed(2)}</td>
-              <td><span class="estado-pagado">Matriculado</span></td>
-              <td><button type="button" class="tabla-accion" onclick="eliminarEstudiante(${index})">Eliminar</button></td>
-            </tr>`;
-        });
-        tabla.innerHTML = html;
+        document.getElementById("totalMatriculas").textContent = "0";
+        document.getElementById("totalImporte").textContent = "$0.00";
+        document.getElementById("totalPensiones").textContent = "0";
+        return;
       }
 
-      const totalMatriculasEl = document.getElementById("totalMatriculas");
-      const totalImporteEl = document.getElementById("totalImporte");
-      const totalPensionesEl = document.getElementById("totalPensiones");
-      if (totalMatriculasEl) totalMatriculasEl.textContent = estudiantes.length;
-      if (totalImporteEl) totalImporteEl.textContent = `$${(estudiantes.length * VALOR_MATRICULA).toFixed(2)}`;
-      if (totalPensionesEl) totalPensionesEl.textContent = pensionesPagadas;
+      let pensionesPagadas = 0;
+      let html = "";
+      estudiantes.forEach((est) => {
+        (est.pensiones || []).forEach((p) => { if (p.pagado) pensionesPagadas++; });
+        const cedulaSegura = String(est.cedula).replace(/\D/g, "");
+        html += `
+          <tr>
+            <td>${esc(est.cedula)}</td>
+            <td><strong>${esc(est.nombres)} ${esc(est.apellidos)}</strong><br><small class="detalle-resumen">Rep: ${esc(est.representante)}</small></td>
+            <td>${esc(est.curso)}</td>
+            <td>$${VALOR_MATRICULA.toFixed(2)}</td>
+            <td><span class="estado-pagado">Matriculado</span></td>
+            <td><button type="button" class="tabla-accion" onclick="eliminarEstudiante('${cedulaSegura}')">Eliminar</button></td>
+          </tr>`;
+      });
+      tabla.innerHTML = html;
+
+      document.getElementById("totalMatriculas").textContent = estudiantes.length;
+      document.getElementById("totalImporte").textContent = `$${(estudiantes.length * VALOR_MATRICULA).toFixed(2)}`;
+      document.getElementById("totalPensiones").textContent = pensionesPagadas;
     }
 
-    function eliminarEstudiante(index) {
-      if (!confirm("¿Está seguro de eliminar este estudiante del sistema?")) return;
-      const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
-      estudiantes.splice(index, 1);
-      localStorage.setItem("estudiantes_colegio", JSON.stringify(estudiantes));
-      actualizarVistaAdmin();
+    async function eliminarEstudiante(cedula) {
+      if (!db || !confirm("¿Está seguro de eliminar este estudiante del sistema?")) return;
+      const { error } = await db.from("estudiantes").delete().eq("cedula", cedula);
+      if (error) {
+        alert("Error al eliminar: " + error.message);
+        return;
+      }
+      await actualizarVistaAdmin();
       alert("Estudiante eliminado correctamente.");
     }
 
     // ============ AUDITORÍA DE PAGOS ============
-    function actualizarVistaComprobacionSecretaria() {
-      const historial = JSON.parse(localStorage.getItem("historial_general_colegio")) || [];
+    async function actualizarVistaComprobacionSecretaria() {
+      if (!db) return;
       const tabla = document.getElementById("tablaComprobacionSecretaria");
       if (!tabla) return;
 
-      if (historial.length === 0) {
+      const { data: historial, error } = await db
+        .from("transacciones")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error || !historial || historial.length === 0) {
         tabla.innerHTML = `<tr><td colspan="7">No hay transacciones registradas en el sistema aún.</td></tr>`;
         return;
       }
 
       let html = "";
-      [...historial].reverse().forEach((t) => {
+      historial.forEach((t) => {
+        const montoNum = parseFloat(t.monto) || 0;
         html += `
           <tr>
-            <td><small class="detalle-resumen">${esc(t.fechaHora)}</small></td>
+            <td><small class="detalle-resumen">${esc(t.fecha_hora)}</small></td>
             <td><strong>${esc(t.titular)}</strong></td>
             <td>${esc(t.cedula)}</td>
             <td>${esc(t.concepto)}<br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
-            <td><code>${esc(t.cuentaCensurada)}</code></td>
-            <td class="estado-pagado">$${t.monto.toFixed(2)}</td>
+            <td><code>${esc(t.cuenta_censurada)}</code></td>
+            <td class="estado-pagado">$${montoNum.toFixed(2)}</td>
             <td><span class="estado-pagado">${esc(t.estado)}</span></td>
           </tr>`;
       });
