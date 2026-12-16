@@ -1,2155 +1,670 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>U.E.P. “Doce de Octubre” - Portal Institucional</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Padres - Pagos y Servicios Escolares</title>
+  <!-- SDK oficial de Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
-
     :root {
-      --verde: #166b43;
-      --verde-oscuro: #0f4a2e;
-      --verde-claro: #e8f3ec;
-      --amarillo: #f2c338;
-      --amarillo-claro: #fff8dc;
+      --verde-oscuro: #08591c;
+      --verde-medio: #117a28;
+      --amarillo-oro: #f7b500;
+      --amarillo-claro: #ffd000;
+      --fondo-pagina: #f8faf9;
+      --texto-principal: #1e293b;
+      --texto-secundario: #64748b;
       --blanco: #ffffff;
-      --fondo: #f5f8f6;
-      --texto: #1b2c22;
-      --gris: #55655b;
-      --borde: #d5e2d8;
-      --sombra: 0 10px 28px rgba(15, 74, 46, 0.08);
+      --borde: #e2e8f0;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      margin: 0;
-      font-family: "Poppins", Arial, sans-serif;
-      background: var(--fondo);
-      color: var(--texto);
-      line-height: 1.5;
-    }
-
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button:focus-visible,
-    input:focus-visible,
-    select:focus-visible {
-      outline: 3px solid rgba(242, 195, 56, 0.75);
-      outline-offset: 2px;
-    }
-
-    .pagina {
+      background-color: var(--fondo-pagina);
+      color: var(--texto-principal);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* =========================================================
-       ENCABEZADO INSTITUCIONAL
-       ========================================================= */
-    .encabezado {
-      background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--verde) 100%);
-      color: var(--blanco);
-      border-bottom: 4px solid var(--amarillo);
-      padding: 20px max(5%, calc((100% - 1160px) / 2));
-      box-shadow: 0 4px 16px rgba(15, 74, 46, 0.14);
-    }
-
-    .marca-barra {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      max-width: 1160px;
-      margin: 0 auto 18px;
-    }
-
-    .marca {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .contenedor-escudo-cuadrado {
-      width: 72px;
-      height: 72px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--blanco);
-      border: 3px solid var(--amarillo);
-      border-radius: 12px;
-      padding: 4px;
-      overflow: hidden;
-    }
-
-    .contenedor-escudo-cuadrado-sm {
-      width: 46px;
-      height: 46px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--blanco);
-      border: 2px solid var(--amarillo);
-      border-radius: 8px;
-      padding: 3px;
-      overflow: hidden;
-    }
-
-    .imagen-escudo {
+    /* --- DECORACIÓN SUPERIOR E INFERIOR (ONDAS VERDE Y AMARILLO) --- */
+    .wave-top {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .sub-institucional {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--amarillo);
-      text-transform: uppercase;
-    }
-
-    .marca h1 {
-      font-size: clamp(18px, 2.5vw, 24px);
-      font-weight: 800;
-      margin: 2px 0;
-      color: var(--blanco);
-    }
-
-    .marca p {
-      margin: 0;
-      color: var(--verde-claro);
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    .navegacion {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      max-width: 1160px;
-      margin: 0 auto;
-    }
-
-    .nav-btn {
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 8px;
-      padding: 9px 15px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--blanco);
-      font-size: 13px;
-      font-weight: 500;
-      transition: all 0.2s ease;
-    }
-
-    .nav-btn:hover,
-    .nav-btn.activo {
-      background: var(--amarillo);
-      color: var(--verde-oscuro);
-      border-color: var(--amarillo);
-      font-weight: 700;
-    }
-
-    .btn-salir {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--amarillo) !important;
-      color: var(--verde-oscuro) !important;
-      font-weight: 700 !important;
-      border: none !important;
-    }
-
-    /* =========================================================
-       CONTENEDOR PRINCIPAL Y MARCA DE AGUA
-       ========================================================= */
-    main {
-      width: min(1160px, 92%);
-      margin: 0 auto;
-      padding: 36px 0 56px;
-      flex: 1;
-    }
-
-    .vista {
-      position: relative;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.3s ease, transform 0.3s ease;
-      display: none !important;
-    }
-
-    .vista.visible {
-      display: block !important;
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .con-marca-agua {
-      position: relative;
-      overflow: hidden;
-      border-radius: 18px;
-    }
-
-    .con-marca-agua::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: min(440px, 76vw);
-      height: min(440px, 76vw);
-      background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0RnG2zZcU15QWOYBN-RjEuvFzabnFl7qP1TYqIMdxVw&s=10");
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: contain;
-      opacity: 0.045;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .con-marca-agua > * {
+      line-height: 0;
       position: relative;
       z-index: 1;
     }
 
-    /* =========================================================
-       PORTADA DE SELECCIÓN DE PERFIL
-       ========================================================= */
-    .encabezado-perfil {
-      text-align: center;
-      background: var(--blanco);
-      border: 1px solid var(--borde);
-      border-top: 5px solid var(--verde);
-      border-radius: 16px;
-      padding: clamp(24px, 4vw, 38px);
-      box-shadow: var(--sombra);
-    }
-
-    .escudo-portada {
-      width: 92px;
-      height: 92px;
-      margin: 0 auto 14px;
-      background: var(--blanco);
-      border: 3px solid var(--amarillo);
-      border-radius: 14px;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 18px rgba(15, 74, 46, 0.1);
-    }
-
-    .escudo-portada img {
+    .wave-top svg {
+      display: block;
       width: 100%;
-      height: 100%;
-      object-fit: contain;
+      height: 115px;
     }
 
-    .encabezado-perfil h2 {
-      margin: 10px 0 8px;
-      font-size: clamp(22px, 3.5vw, 32px);
-      font-weight: 800;
-      color: var(--verde-oscuro);
-      line-height: 1.25;
+    .wave-bottom {
+      width: 100%;
+      line-height: 0;
+      margin-top: auto;
+      position: relative;
+      z-index: 1;
     }
 
-    .encabezado-perfil p {
-      margin: 0;
-      color: var(--gris);
-      font-size: 14px;
+    .wave-bottom svg {
+      display: block;
+      width: 100%;
+      height: 115px;
     }
 
-    .opciones-perfil {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-      max-width: 820px;
-      margin: 0 auto;
-    }
-
-    .tarjeta-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .rol-tag {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: var(--verde-claro);
-      color: var(--verde-oscuro);
-    }
-
-    .rol-tag-amarillo {
-      background: var(--amarillo-claro);
-      color: var(--verde-oscuro);
-    }
-
-    .icono-svg {
-      width: 24px;
-      height: 24px;
-      color: var(--verde);
-    }
-
-    /* =========================================================
-       SECCIONES Y TARJETAS DE MÓDULOS
-       ========================================================= */
-    .encabezado-seccion {
-      margin-bottom: 24px;
-    }
-
-    .encabezado-seccion h2 {
-      font-size: clamp(22px, 3vw, 30px);
-      font-weight: 800;
-      color: var(--verde-oscuro);
-      margin: 8px 0 4px;
-    }
-
-    .encabezado-seccion p {
-      color: var(--gris);
-      font-size: 14px;
-      margin: 4px 0 0;
-    }
-
-    .bienvenida {
-      background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--verde) 100%);
-      color: var(--blanco);
-      border-radius: 16px;
-      border-left: 6px solid var(--amarillo);
-      padding: clamp(24px, 4.5vw, 42px);
-      box-shadow: var(--sombra);
-    }
-
-    .bienvenida h2 {
-      margin: 12px 0 8px;
-      font-size: clamp(22px, 3vw, 28px);
-      font-weight: 800;
-    }
-
-    .bienvenida p {
-      margin: 0;
-      color: var(--verde-claro);
-      font-size: 14px;
-      max-width: 720px;
-    }
-
-    .etiqueta {
-      display: inline-block;
-      background: var(--amarillo);
-      color: var(--verde-oscuro);
-      padding: 5px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-    }
-
-    .titulo-seccion {
-      margin: 30px 0 18px;
-      text-align: left;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--verde-oscuro);
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--borde);
-    }
-
-    .opciones-modulos {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-    }
-
-    .tarjeta {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 24px;
-      border-radius: 14px;
-      border: 1px solid var(--borde);
-      background: rgba(255, 255, 255, 0.96);
-      box-shadow: var(--sombra);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .tarjeta-clickable {
-      cursor: pointer;
-    }
-
-    .tarjeta:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 28px rgba(15, 74, 46, 0.12);
-    }
-
-    .tarjeta-verde {
-      border-top: 4px solid var(--verde);
-    }
-
-    .tarjeta-amarilla {
-      border-top: 4px solid var(--amarillo);
-    }
-
-    .numero {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--verde-oscuro);
-      background: var(--verde-claro);
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-
-    .tarjeta h3 {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--verde-oscuro);
-      margin: 0 0 8px;
-    }
-
-    .tarjeta p {
-      font-size: 13px;
-      color: var(--gris);
-      margin: 0 0 16px;
+    /* --- CONTENEDOR PRINCIPAL --- */
+    .container {
+      max-width: 1200px;
+      width: 94%;
+      margin: -25px auto 25px auto;
+      position: relative;
+      z-index: 2;
       flex: 1;
     }
 
-    .precio {
-      font-size: 24px;
-      color: var(--verde);
-      font-weight: 800;
-      margin: 8px 0 16px;
-    }
-
-    .precio small {
-      display: block;
-      font-size: 11px;
-      color: var(--gris);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-    }
-
-    .espaciado-boton {
-      margin-top: 14px;
-    }
-
-    /* =========================================================
-       BOTONES, PESTAÑAS DE ACCESO Y FORMULARIOS
-       ========================================================= */
-    .boton {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 18px;
-      font-weight: 700;
-      font-size: 13px;
-      transition: all 0.2s ease;
-    }
-
-    .boton:hover {
-      filter: brightness(0.96);
-      transform: translateY(-1px);
-    }
-
-    .boton-completo {
-      width: 100%;
-    }
-
-    .boton-verde {
-      background: var(--verde);
-      color: var(--blanco);
-    }
-
-    .boton-amarillo {
-      background: var(--amarillo);
-      color: var(--verde-oscuro);
-    }
-
-    .boton-claro {
-      background: var(--fondo);
-      color: var(--texto);
-      border: 1px solid var(--borde);
-    }
-
-    .tarjeta .boton {
-      width: 100%;
-    }
-
-    .tabs-acceso {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 20px;
-      background: var(--fondo);
-      padding: 6px;
-      border-radius: 10px;
-      border: 1px solid var(--borde);
-    }
-
-    .tab-btn {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      background: transparent;
-      color: var(--gris);
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn.activa {
-      background: var(--verde);
-      color: var(--blanco);
-      box-shadow: 0 2px 8px rgba(15, 74, 46, 0.15);
-    }
-
-    .formulario {
-      background: rgba(255, 255, 255, 0.97);
-      padding: clamp(22px, 4vw, 34px);
-      border: 1px solid var(--borde);
-      border-radius: 14px;
-      box-shadow: var(--sombra);
-    }
-
-    .formulario-login {
-      max-width: 500px;
-      margin: 24px auto;
-    }
-
-    .formulario-login-sm {
-      max-width: 450px;
-    }
-
-    .login-encabezado {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .login-encabezado h2 {
-      color: var(--verde-oscuro);
-      margin: 10px 0 6px;
-      font-size: 24px;
-      font-weight: 800;
-    }
-
-    .login-encabezado p {
-      color: var(--gris);
-      font-size: 13px;
-      margin: 0;
-    }
-
-    .ayuda-campo {
-      color: var(--verde);
-      font-weight: 500;
-      font-size: 11px;
-      margin-top: 2px;
-    }
-
-    .formulario h3 {
-      color: var(--verde-oscuro);
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 18px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--amarillo);
-    }
-
-    .campos {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .formulario label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--texto);
-      margin-bottom: 16px;
-    }
-
-    .formulario input,
-    .formulario select {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid #c9d6cc;
-      border-radius: 8px;
+    /* --- ENCABEZADO Y BUSCADOR DE CÉDULA --- */
+    .header-box {
       background: var(--blanco);
-      color: var(--texto);
-      outline: none;
-      font-size: 14px;
-    }
-
-    .formulario input:focus,
-    .formulario select:focus {
-      border-color: var(--verde);
-      box-shadow: 0 0 0 3px rgba(22, 107, 67, 0.12);
-    }
-
-    .resumen-pago {
-      margin-top: 16px;
-      background: var(--verde-claro);
-      border: 1px solid #bfd8c5;
-      border-left: 4px solid var(--verde);
-      border-radius: 10px;
-      padding: 18px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .resumen-pago span {
-      font-size: 12px;
-      color: var(--gris);
-    }
-
-    .resumen-pago .valor {
-      font-size: 20px;
-      color: var(--verde);
-    }
-
-    .detalle-resumen {
-      font-size: 14px;
-      color: var(--gris);
-      margin-top: 4px;
-      font-weight: 500;
-    }
-
-    .total-resumen {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--verde-oscuro);
-      margin-top: 4px;
-    }
-
-    .acciones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: flex-end;
-      margin-top: 20px;
-    }
-
-    .acciones-login,
-    .acciones-entre {
-      justify-content: space-between;
-      margin-top: 24px;
-    }
-
-    .resultado {
-      margin-top: 22px;
-      background: var(--blanco);
-      border: 1px solid var(--borde);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: var(--sombra);
-    }
-
-    .estado-pagado {
-      color: var(--verde) !important;
-      font-weight: 700;
-    }
-
-    .estado-pendiente {
-      color: #8a6000 !important;
-      background: var(--amarillo-claro);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 700;
-    }
-
-    .oculto {
-      display: none !important;
-    }
-
-    /* =========================================================
-       ESTADÍSTICAS Y TABLAS
-       ========================================================= */
-    .estadisticas {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: 0 10px 25px rgba(8, 89, 28, 0.08);
+      border-top: 4px solid var(--verde-oscuro);
       margin-bottom: 24px;
-    }
-
-    .estadistica {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid var(--borde);
-      border-bottom: 4px solid var(--amarillo);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: var(--sombra);
-    }
-
-    .estadistica span {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--gris);
-    }
-
-    .estadistica strong {
-      display: block;
-      color: var(--verde-oscuro);
-      font-size: 26px;
-      font-weight: 800;
-      margin-top: 6px;
-    }
-
-    .estado-al-dia {
-      color: var(--verde) !important;
-      font-size: 20px !important;
-    }
-
-    .tabla-contenedor {
-      background: rgba(255, 255, 255, 0.97);
-      padding: 24px;
-      border: 1px solid var(--borde);
-      border-radius: 14px;
-      box-shadow: var(--sombra);
-    }
-
-    .tabla-contenedor h3 {
-      margin: 0 0 16px;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--verde-oscuro);
-    }
-
-    .tabla-scroll {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 12px;
-      border-bottom: 1px solid var(--borde);
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--verde-oscuro);
-      color: var(--blanco);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    tbody tr:hover {
-      background: var(--fondo);
-    }
-
-    code {
-      background: #eef3ef;
-      padding: 3px 7px;
-      border-radius: 6px;
-      font-size: 12px;
-    }
-
-    .tabla-accion {
-      background: var(--amarillo);
-      color: var(--verde-oscuro);
-      border: 0;
-      padding: 6px 11px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* =========================================================
-       PIE DE PÁGINA Y NOTIFICACIONES
-       ========================================================= */
-    .pie {
-      background: var(--verde-oscuro);
-      color: var(--blanco);
-      padding: 24px 20px;
-      border-top: 4px solid var(--amarillo);
-    }
-
-    .pie-linea {
-      width: 65px;
-      height: 3px;
-      background: var(--amarillo);
-      margin: 0 auto 16px;
-      border-radius: 4px;
-    }
-
-    .footer-contenido-flex {
-      max-width: 1160px;
-      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .footer-brand {
-      display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
+      gap: 20px;
     }
 
-    .footer-texto {
-      text-align: left;
+    .header-title h1 {
+      font-size: 1.5rem;
+      color: var(--verde-oscuro);
+      margin-bottom: 4px;
     }
 
-    .footer-texto h3 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--amarillo);
+    .header-title p {
+      font-size: 0.92rem;
+      color: var(--texto-secundario);
     }
 
-    .footer-texto p {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: var(--verde-claro);
+    .search-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
-    .notificacion {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 10;
-      max-width: min(360px, calc(100% - 40px));
-      background: var(--verde-oscuro);
+    .search-form input {
+      padding: 12px 16px;
+      border: 2px solid var(--borde);
+      border-radius: 10px;
+      font-size: 1rem;
+      width: 240px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-form input:focus {
+      border-color: var(--verde-medio);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-medio));
       color: var(--blanco);
-      border-left: 5px solid var(--amarillo);
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(8, 89, 28, 0.25);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Alertas y datos del representante */
+    .status-bar {
+      margin-bottom: 20px;
       padding: 14px 18px;
-      border-radius: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      font-size: 13px;
-      font-weight: 500;
+      border-radius: 10px;
+      font-size: 0.95rem;
       display: none;
     }
 
-    .notificacion.mostrar {
+    .status-error {
+      display: block;
+      background-color: #fef2f2;
+      color: #b91c1c;
+      border-left: 5px solid #dc2626;
+    }
+
+    .status-success {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background-color: #f0fdf4;
+      color: var(--verde-oscuro);
+      border-left: 5px solid var(--verde-medio);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    /* --- LAYOUT DE DOS COLUMNAS: PRINCIPAL (IZQUIERDA) + BARRA LATERAL (DERECHA) --- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* --- SECCIÓN PRINCIPAL: CUADROS DE MATRÍCULA Y PENSIÓN --- */
+    .main-section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--verde-oscuro);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .main-section-title::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 22px;
+      background: linear-gradient(to bottom, var(--verde-oscuro), var(--amarillo-oro));
+      border-radius: 4px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .pay-card {
+      background: var(--blanco);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--borde);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .pay-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(8, 89, 28, 0.12);
+    }
+
+    /* Franja superior conjunta verde y amarilla en cada cuadro */
+    .pay-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, var(--verde-oscuro) 0%, var(--verde-medio) 65%, var(--amarillo-oro) 65%, var(--amarillo-claro) 100%);
+    }
+
+    .card-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+
+    .badge-pendiente {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge-pagado {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .pay-card h2 {
+      font-size: 1.35rem;
+      color: var(--verde-oscuro);
+      margin-bottom: 6px;
+    }
+
+    .pay-card .desc {
+      font-size: 0.9rem;
+      color: var(--texto-secundario);
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .amount-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    .amount-label {
+      font-size: 0.8rem;
+      color: var(--texto-secundario);
       display: block;
     }
 
-    /* =========================================================
-       CELULAR
-       ========================================================= */
-    @media (max-width: 720px) {
-      .opciones-perfil,
-      .campos,
-      .estadisticas {
-        grid-template-columns: 1fr;
-      }
-
-      .navegacion {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 6px;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .nav-btn {
-        white-space: nowrap;
-      }
-
-      .footer-contenido-flex {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-      }
-
-      .footer-brand,
-      .footer-texto {
-        flex-direction: column;
-        text-align: center;
-      }
-
-      .acciones,
-      .acciones-login,
-      .acciones-entre {
-        flex-direction: column-reverse;
-      }
-
-      .acciones .boton {
-        width: 100%;
-      }
+    .amount-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--texto-principal);
     }
 
-    /* =========================================================
-       IMPRESIÓN (comprobantes)
-       ========================================================= */
-    @media print {
-      .encabezado,
-      .pie,
-      .notificacion,
-      .acciones,
-      .navegacion {
-        display: none !important;
-      }
+    .btn-card {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background-color: var(--amarillo-oro);
+      color: #1a202c;
+      transition: background-color 0.2s;
+    }
 
-      body {
-        background: var(--blanco);
-      }
+    .btn-card:hover {
+      background-color: var(--amarillo-claro);
+    }
 
-      .tarjeta,
-      .formulario,
-      .tabla-contenedor,
-      .resultado {
-        box-shadow: none;
-      }
+    /* --- BARRA LATERAL DERECHA: UNIFORMES, LIBROS Y MÁS --- */
+    .sidebar-right {
+      background: var(--blanco);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      border-right: 5px solid var(--amarillo-oro);
+      border-top: 1px solid var(--borde);
+      border-bottom: 1px solid var(--borde);
+      border-left: 1px solid var(--borde);
+    }
 
-      main {
+    .sidebar-right h3 {
+      font-size: 1.05rem;
+      color: var(--verde-oscuro);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .side-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      width: 100%;
+    }
+
+    .side-item:hover {
+      background: #f0fdf4;
+      border-color: var(--verde-medio);
+      transform: translateX(-3px);
+    }
+
+    .side-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-medio));
+      color: var(--amarillo-claro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .side-info strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--texto-principal);
+    }
+
+    .side-info span {
+      font-size: 0.8rem;
+      color: var(--texto-secundario);
+    }
+
+    /* Panel de detalle al hacer clic en Uniformes/Libros/etc. */
+    .extra-panel {
+      margin-top: 20px;
+      background: var(--blanco);
+      border-radius: 14px;
+      padding: 20px;
+      border-left: 5px solid var(--amarillo-oro);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      display: none;
+    }
+
+    .extra-panel.active {
+      display: block;
+    }
+
+    @media (max-width: 860px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-form input {
         width: 100%;
-        padding: 0;
       }
     }
   </style>
 </head>
 <body>
-  <div class="pagina">
-    <header id="menuPrincipal" class="encabezado oculto">
-      <div class="marca-barra">
-        <div class="marca">
-          <div class="contenedor-escudo-cuadrado">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0RnG2zZcU15QWOYBN-RjEuvFzabnFl7qP1TYqIMdxVw&s=10" alt="Escudo de la institución" class="imagen-escudo">
-          </div>
-          <div>
-            <span class="sub-institucional">PORTAL INSTITUCIONAL</span>
-            <h1>U.E.P. “Doce de Octubre”</h1>
-            <p>Portal de trámites escolares y administración</p>
-          </div>
-        </div>
-        <button type="button" class="nav-btn btn-salir" onclick="cerrarSesion()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <span>Salir / Cambiar Perfil</span>
-        </button>
+
+  <!-- ONDA DECORATIVA SUPERIOR (VERDE Y AMARILLO COMO EL EJEMPLO) -->
+  <div class="wave-top">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <!-- Franja amarilla inferior de la onda -->
+      <path fill="#f7b500" d="M0,128 C380,175 920,35 1440,85 L1440,0 L0,0 Z"></path>
+      <!-- Franja verde clara intermedia -->
+      <path fill="#117a28" d="M0,112 C380,158 920,18 1440,68 L1440,0 L0,0 Z"></path>
+      <!-- Franja verde oscura superior -->
+      <path fill="#08591c" d="M0,92 C380,138 920,0 1440,50 L1440,0 L0,0 Z"></path>
+    </svg>
+  </div>
+
+  <main class="container">
+    <!-- CABECERA Y VERIFICACIÓN DE CÉDULA -->
+    <section class="header-box">
+      <div class="header-title">
+        <h1>Portal de Pagos Institucional</h1>
+        <p>Ingrese la cédula del representante o estudiante para consultar valores</p>
       </div>
 
-      <nav class="navegacion" aria-label="Navegación principal">
-        <button type="button" class="nav-btn activo" data-vista="inicio" data-rol="tutor">Inicio</button>
-        <button type="button" class="nav-btn" data-vista="matricula" data-rol="tutor">Matrículas</button>
-        <button type="button" class="nav-btn" data-vista="pension" data-rol="tutor">Pensiones</button>
-        <button type="button" class="nav-btn" data-vista="uniformes" data-rol="tutor">Uniformes</button>
-        <button type="button" class="nav-btn" data-vista="libros" data-rol="tutor">Libros</button>
-        <button type="button" class="nav-btn" data-vista="registros" data-rol="tutor">Mis Registros</button>
-        <button type="button" class="nav-btn" data-vista="admin" data-rol="staff">1. Administración</button>
-        <button type="button" class="nav-btn" data-vista="comprobacion-pagos" data-rol="staff">2. Comprobación de Pagos</button>
-      </nav>
-    </header>
+      <form class="search-form" id="formCedula">
+        <input
+          type="text"
+          id="inputCedula"
+          placeholder="Ej: 0912345678"
+          maxlength="13"
+          required
+        />
+        <button type="submit" class="btn-primary" id="btnVerificar">
+          Verificar Cédula
+        </button>
+      </form>
+    </section>
 
-    <main>
-      <!-- 1. SELECCIÓN DE PERFIL -->
-      <section id="seleccion-perfil" class="vista visible con-marca-agua">
-        <div class="encabezado-perfil">
-          <div class="escudo-portada">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0RnG2zZcU15QWOYBN-RjEuvFzabnFl7qP1TYqIMdxVw&s=10" alt="Escudo U.E.P. Doce de Octubre">
-          </div>
-          <span class="etiqueta">PORTAL INSTITUCIONAL</span>
-          <h2>Unidad Educativa Particular<br>Doce de Octubre</h2>
-          <p>Seleccione su perfil de ingreso para continuar con la gestión institucional.</p>
-        </div>
+    <!-- BARRA DE ESTADO / RESULTADO DE BÚSQUEDA -->
+    <div id="statusBar" class="status-bar"></div>
 
-        <h3 class="titulo-seccion">¿Cómo desea ingresar al sistema?</h3>
-
-        <div class="opciones opciones-perfil">
-          <article class="tarjeta tarjeta-verde tarjeta-clickable" onclick="mostrarLoginPadres('login')">
-            <div class="tarjeta-top">
-              <span class="rol-tag">REPRESENTANTES</span>
-              <svg class="icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-            </div>
-            <h3>Padre / Madre / Tutor/a</h3>
-            <p>Inicie sesión o regístrese para realizar matrículas, pensiones, uniformes, libros y revisar sus registros.</p>
-            <button type="button" class="boton boton-verde boton-completo">Iniciar Sesión o Registrarse →</button>
-          </article>
-
-          <article class="tarjeta tarjeta-amarilla tarjeta-clickable" onclick="mostrarLoginSecretaria()">
-            <div class="tarjeta-top">
-              <span class="rol-tag rol-tag-amarillo">ADMINISTRACIÓN</span>
-              <svg class="icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-              </svg>
-            </div>
-            <h3>Secretaría / Rectorado</h3>
-            <p>Acceda con su usuario y contraseña institucionales para administrar registros y comprobar pagos.</p>
-            <button type="button" class="boton boton-amarillo boton-completo">Ingresar a Secretaría →</button>
-          </article>
-        </div>
-      </section>
-
-      <!-- 2. PADRES / TUTORES: INICIAR SESIÓN O REGISTRARSE -->
-      <section id="login-padres" class="vista oculto con-marca-agua">
-        <div class="formulario formulario-login">
-          <div class="login-encabezado">
-            <span class="etiqueta">ACCESO REPRESENTANTES</span>
-            <h2 id="tituloAccesoPadre">Iniciar Sesión</h2>
-            <p id="subtituloAccesoPadre">Ingrese con su nombre de usuario o número de cédula y su contraseña.</p>
-          </div>
-
-          <div class="tabs-acceso" role="tablist">
-            <button type="button" id="tabIniciarPadre" class="tab-btn activa" onclick="cambiarModoPadre('login')">Iniciar Sesión</button>
-            <button type="button" id="tabRegistrarsePadre" class="tab-btn" onclick="cambiarModoPadre('registro')">Registrarse</button>
-          </div>
-
-          <!-- Formulario Iniciar Sesión -->
-          <form id="formLoginPadre">
-            <label>
-              Nombre de usuario o Número de cédula *
-              <input type="text" id="identificadorPadreInput" required placeholder="Ej. Fernanda Vite o 0912345678">
-              <small class="ayuda-campo">Puede ingresar desde cualquier dispositivo con su nombre completo o cédula.</small>
-            </label>
-
-            <label>
-              Contraseña *
-              <input type="password" id="claveLoginPadreInput" required placeholder="••••••••">
-            </label>
-
-            <div class="acciones acciones-login">
-              <button type="button" class="boton boton-claro" onclick="volverSeleccionPerfil()">← Volver</button>
-              <button type="submit" class="boton boton-verde">Entrar al Portal →</button>
-            </div>
-          </form>
-
-          <!-- Formulario Registrarse -->
-          <form id="formRegistroPadre" class="oculto">
-            <label>
-              Nombre completo (será su nombre de usuario) *
-              <input type="text" id="nombreRegistroPadreInput" required placeholder="Ej. Fernanda Vite">
-            </label>
-
-            <label>
-              Número de cédula (10 dígitos) *
-              <input type="text" id="cedulaRegistroPadreInput" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required placeholder="0912345678">
-            </label>
-
-            <label>
-              Crear contraseña *
-              <input type="password" id="claveRegistroPadreInput" minlength="6" required placeholder="Mínimo 6 caracteres">
-              <small class="ayuda-campo">Guardará su cuenta para entrar desde otro dispositivo.</small>
-            </label>
-
-            <div class="acciones acciones-login">
-              <button type="button" class="boton boton-claro" onclick="volverSeleccionPerfil()">← Volver</button>
-              <button type="submit" class="boton boton-amarillo">Crear cuenta →</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- 3. LOGIN SECRETARÍA (USUARIO Y CONTRASEÑA ÚNICOS) -->
-      <section id="login-secretaria" class="vista oculto con-marca-agua">
-        <div class="formulario formulario-login formulario-login-sm">
-          <div class="login-encabezado">
-            <span class="etiqueta">ACCESO ADMINISTRATIVO</span>
-            <h2>Secretaría / Rectorado</h2>
-            <p>Ingrese el usuario y la contraseña institucionales asignados.</p>
-          </div>
-
-          <form id="formLoginSecretaria">
-            <label>
-              Nombre de usuario *
-              <input type="text" id="usuarioSecretariaInput" required placeholder="Ingrese su usuario">
-            </label>
-
-            <label>
-              Contraseña *
-              <input type="password" id="claveSecretariaInput" required placeholder="••••••••••••">
-            </label>
-
-            <div class="acciones acciones-entre">
-              <button type="button" class="boton boton-claro" onclick="volverSeleccionPerfilSecretaria()">← Volver</button>
-              <button type="submit" class="boton boton-amarillo">Ingresar a Secretaría →</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- 4. INICIO -->
-      <section id="inicio" class="vista oculto con-marca-agua">
-        <div class="bienvenida">
-          <span class="etiqueta">BIENVENIDOS</span>
-          <h2>Gestión Escolar y Financiera</h2>
-          <p>Bienvenido al portal de la Unidad Educativa Particular “Doce de Octubre”. Seleccione el trámite que desea realizar.</p>
-        </div>
-
-        <h3 class="titulo-seccion">¿Qué trámite desea realizar?</h3>
-
-        <div class="opciones opciones-modulos">
-          <article class="tarjeta tarjeta-verde tarjeta-clickable" onclick="cambiarVistaActiva('matricula')">
-            <div class="tarjeta-top">
-              <span class="numero">01</span>
-              <svg class="icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-              </svg>
-            </div>
-            <h3>Matricular estudiantes</h3>
-            <p>Registre los datos del estudiante y de su representante.</p>
-            <div class="precio">$50,00 <small>por estudiante</small></div>
-            <button type="button" class="boton boton-amarillo">Matricular estudiante →</button>
-          </article>
-
-          <article class="tarjeta tarjeta-amarilla tarjeta-clickable" onclick="cambiarVistaActiva('pension')">
-            <div class="tarjeta-top">
-              <span class="numero">02</span>
-              <svg class="icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                <line x1="2" y1="10" x2="22" y2="10"></line>
-              </svg>
-            </div>
-            <h3>Pagar la pensión</h3>
-            <p>Busque al estudiante con su cédula y consulte sus mensualidades.</p>
-            <div class="precio">$50,00 <small>por mes</small></div>
-            <button type="button" class="boton boton-verde">Consultar pensiones →</button>
-          </article>
-
-          <article class="tarjeta tarjeta-verde tarjeta-clickable" onclick="cambiarVistaActiva('uniformes')">
-            <div class="tarjeta-top">
-              <span class="numero">03</span>
-              <svg class="icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path>
-              </svg>
-            </div>
-            <h3>Uniformes</h3>
-            <p>Adquisición de prendas oficiales diario y educación física.</p>
-            <button type="button" class="boton boton-amarillo espaciado-boton">Comprar uniformes →</button>
-          </article>
-
-          <article class="tarjeta tarjeta-amarilla tarjeta-clickable" onclick="cambiarVistaActiva('libros')">
-            <div class="tarjeta-top">
-              <span class="numero">04</span>
-              <svg class="icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-              </svg>
-            </div>
-            <h3>Libros</h3>
-            <p>Paquetes de textos pedagógicos segmentados por nivel.</p>
-            <button type="button" class="boton boton-verde espaciado-boton">Adquirir libros →</button>
-          </article>
-
-          <article class="tarjeta tarjeta-verde tarjeta-clickable" onclick="cambiarVistaActiva('registros')">
-            <div class="tarjeta-top">
-              <span class="numero">05</span>
-              <svg class="icono-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
-            </div>
-            <h3>Mis Registros</h3>
-            <p>Historial completo de transacciones, trámites y comprobantes.</p>
-            <button type="button" class="boton boton-amarillo espaciado-boton">Ver mis registros →</button>
-          </article>
-        </div>
-      </section>
-
-      <!-- 5. MATRÍCULA -->
-      <section id="matricula" class="vista oculto con-marca-agua">
-        <div class="encabezado-seccion">
-          <span class="etiqueta">NUEVO INGRESO</span>
-          <h2>Formulario de matrícula</h2>
-          <p>Complete los datos del estudiante y de su representante.</p>
-        </div>
-
-        <form id="formMatricula" class="formulario">
-          <h3>Datos del estudiante</h3>
-          <div class="campos">
-            <label>Número de cédula <input name="cedula" type="text" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required placeholder="10 dígitos"></label>
-            <label>Fecha de nacimiento <input type="date" name="fechaNacimiento" required></label>
-            <label>Nombres <input name="nombres" maxlength="80" required placeholder="Nombres del estudiante"></label>
-            <label>Apellidos <input name="apellidos" maxlength="80" required placeholder="Apellidos del estudiante"></label>
-            <label>Curso o nivel
-              <select name="curso" required>
-                <option value="">Seleccionar curso</option>
-                <option>Inicial</option>
-                <option>Preparatoria</option>
-                <option>Segundo de EGB</option>
-                <option>Tercero de EGB</option>
-                <option>Cuarto de EGB</option>
-                <option>Quinto de EGB</option>
-                <option>Sexto de EGB</option>
-                <option>Séptimo de EGB</option>
-                <option>Octavo de EGB</option>
-                <option>Noveno de EGB</option>
-                <option>Décimo de EGB</option>
-                <option>Primero de Bachillerato</option>
-                <option>Segundo de Bachillerato</option>
-                <option>Tercero de Bachillerato</option>
-              </select>
-            </label>
-          </div>
-
-          <h3>Datos del representante</h3>
-          <div class="campos">
-            <label>Nombres y apellidos <input name="representante" maxlength="120" required placeholder="Nombre del representante"></label>
-            <label>Correo electrónico <input name="correo" type="email" maxlength="150" required placeholder="correo@ejemplo.com"></label>
-            <label>Teléfono <input name="telefono" type="tel" maxlength="25" required placeholder="Teléfono de contacto"></label>
-          </div>
-
-          <div class="resumen-pago">
-            <div><span>Concepto</span><strong>Matrícula escolar</strong></div>
-            <div><span>Valor por estudiante</span><strong class="valor">$50,00</strong></div>
-          </div>
-
-          <div class="acciones">
-            <button type="button" class="boton boton-claro" data-ir="inicio">Cancelar</button>
-            <button type="submit" class="boton boton-verde">Registrar matrícula</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- 6. PENSIONES -->
-      <section id="pension" class="vista oculto con-marca-agua">
-        <div class="encabezado-seccion">
-          <span class="etiqueta">PAGOS MENSUALES</span>
-          <h2>Consulta de pensiones</h2>
-          <p>Introduzca la cédula del estudiante para buscar su registro.</p>
-        </div>
-
-        <form id="formConsulta" class="formulario">
-          <label>Número de cédula del estudiante <input name="cedula" type="text" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" required placeholder="Ingrese los 10 dígitos"></label>
-          <button type="submit" class="boton boton-verde">Buscar estudiante</button>
-        </form>
-
-        <div id="resultadoPension" class="resultado oculto"></div>
-      </section>
-
-      <!-- 7. UNIFORMES -->
-      <section id="uniformes" class="vista oculto con-marca-agua">
-        <div class="encabezado-seccion">
-          <span class="etiqueta">TIENDA ESCOLAR</span>
-          <h2>Compra de Uniformes</h2>
-          <p>Seleccione las prendas, tallas y cantidades requeridas.</p>
-        </div>
-
-        <form id="formularioUniformes" class="formulario">
-          <div class="campos">
-            <label>Prenda *
-              <select id="prendaUniforme" required>
-                <option value="">Seleccionar prenda</option>
-                <option value="Bolsillo" data-precio="5.00">Bolsillo - $5.00</option>
-                <option value="Medias" data-precio="4.00">Medias - $4.00</option>
-                <option value="Corbata/Corbatín" data-precio="6.00">Corbata / Corbatín - $6.00</option>
-                <option value="Camisa del diario/polo" data-precio="14.00">Camisa del diario / polo - $14.00</option>
-                <option value="Camisa cuello V/Educación Física" data-precio="12.00">Camisa cuello V / Educación Física - $12.00</option>
-                <option value="Faldas" data-precio="16.00">Faldas - $16.00</option>
-                <option value="Calentador" data-precio="20.00">Calentador - $20.00</option>
-                <option value="Chompa" data-precio="25.00">Chompa - $25.00</option>
-              </select>
-            </label>
-
-            <label id="grupoTalla">Talla *
-              <select id="tallaUniforme">
-                <option value="">Seleccionar talla</option>
-                <option value="Talla 4">Talla 4</option>
-                <option value="Talla 6">Talla 6</option>
-                <option value="Talla 8">Talla 8</option>
-                <option value="Talla 10">Talla 10</option>
-                <option value="Talla 12">Talla 12</option>
-                <option value="Talla 14">Talla 14</option>
-                <option value="S">Talla S</option>
-                <option value="M">Talla M</option>
-                <option value="L">Talla L</option>
-              </select>
-            </label>
-
-            <label>Cantidad * <input type="number" id="cantidadUniforme" min="1" value="1" required></label>
-          </div>
-
-          <div class="resumen-pago">
+    <!-- CONTENIDO DIVIDIDO: CUADROS PRINCIPALES + BARRA DERECHA -->
+    <div class="dashboard-grid">
+      
+      <!-- COLUMNA IZQUIERDA (FUNCIÓN PRINCIPAL: MATRÍCULA Y PENSIÓN) -->
+      <div>
+        <div class="main-section-title">Obligaciones Principales</div>
+        
+        <div class="cards-grid">
+          <!-- CUADRO 1: MATRÍCULA -->
+          <article class="pay-card">
             <div>
-              <span>Precio Unitario / Subtotal:</span>
-              <div id="infoPrecio" class="detalle-resumen">Seleccione una prenda</div>
+              <span class="card-badge badge-pendiente" id="estadoMatricula">Pendiente de consulta</span>
+              <h2>Matrícula Escolar</h2>
+              <p class="desc" id="descMatricula">
+                Inscripción y reserva de cupo para el período lectivo vigente.
+              </p>
             </div>
             <div>
-              <span>Total a pagar:</span>
-              <div id="totalUniforme" class="total-resumen">$0.00</div>
+              <div class="amount-box">
+                <span class="amount-label">Valor a cancelar</span>
+                <span class="amount-value" id="valorMatricula">$0.00</span>
+              </div>
+              <button class="btn-card" onclick="seleccionarPago('Matrícula')">
+                Gestionar Matrícula
+              </button>
             </div>
-          </div>
+          </article>
 
-          <div class="acciones">
-            <button type="button" class="boton boton-verde" id="agregarUniforme">Agregar prenda al pedido</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- 8. LIBROS -->
-      <section id="libros" class="vista oculto con-marca-agua">
-        <div class="encabezado-seccion">
-          <span class="etiqueta">MATERIAL EDUCATIVO</span>
-          <h2>Adquisición de Libros</h2>
-          <p>Seleccione el estudiante y el curso para calcular el valor del paquete de libros.</p>
-        </div>
-
-        <form id="formularioLibros" class="formulario">
-          <div class="campos">
-            <label>Cédula o Nombre del Estudiante * <input type="text" id="estudianteLibros" required placeholder="Ej: 0912345678 o Nombre"></label>
-            <label>Seleccione el Curso *
-              <select id="cursoLibros" required>
-                <option value="" data-precio="0">Seleccione un curso</option>
-                <option value="Inicial" data-precio="35.00">Inicial - $35.00</option>
-                <option value="Preparatoria (1ro EGB)" data-precio="45.00">Preparatoria (1ro de EGB) - $45.00</option>
-                <option value="Segundo de EGB" data-precio="55.00">Segundo de EGB - $55.00</option>
-                <option value="Tercero de EGB" data-precio="55.00">Tercero de EGB - $55.00</option>
-                <option value="Cuarto de EGB" data-precio="55.00">Cuarto de EGB - $55.00</option>
-                <option value="Quinto de EGB" data-precio="65.00">Quinto de EGB - $65.00</option>
-                <option value="Sexto de EGB" data-precio="65.00">Sexto de EGB - $65.00</option>
-                <option value="Séptimo de EGB" data-precio="65.00">Séptimo de EGB - $65.00</option>
-                <option value="Octavo de EGB" data-precio="75.00">Octavo de EGB - $75.00</option>
-                <option value="Noveno de EGB" data-precio="75.00">Noveno de EGB - $75.00</option>
-                <option value="Décimo de EGB" data-precio="75.00">Décimo de EGB - $75.00</option>
-                <option value="Primero de Bachillerato" data-precio="85.00">Primero de Bachillerato - $85.00</option>
-                <option value="Segundo de Bachillerato" data-precio="85.00">Segundo de Bachillerato - $85.00</option>
-                <option value="Tercero de Bachillerato" data-precio="85.00">Tercero de Bachillerato - $85.00</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="resumen-pago">
+          <!-- CUADRO 2: PENSIÓN -->
+          <article class="pay-card">
             <div>
-              <span>Valor del Paquete de Libros:</span>
-              <div id="precioLibros" class="total-resumen">$0.00</div>
+              <span class="card-badge badge-pendiente" id="estadoPension">Pendiente de consulta</span>
+              <h2>Pensión Mensual</h2>
+              <p class="desc" id="descPension">
+                Mensualidad académica correspondiente al mes en curso.
+              </p>
             </div>
-          </div>
-
-          <div class="acciones">
-            <button type="button" class="boton boton-verde" id="confirmarLibros">Confirmar pedido de libros</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- 9. MIS REGISTROS -->
-      <section id="registros" class="vista oculto con-marca-agua">
-        <div class="encabezado-seccion">
-          <span class="etiqueta">HISTORIAL FINANCIERO</span>
-          <h2>Expediente de Transacciones y Compras</h2>
-          <p>Consulte el detalle exacto de sus pagos, fechas, horarios y cuentas bancarias asociadas.</p>
+            <div>
+              <div class="amount-box">
+                <span class="amount-label">Valor a cancelar</span>
+                <span class="amount-value" id="valorPension">$0.00</span>
+              </div>
+              <button class="btn-card" onclick="seleccionarPago('Pensión')">
+                Gestionar Pensión
+              </button>
+            </div>
+          </article>
         </div>
 
-        <div class="estadisticas">
-          <div class="estadistica"><span>Total Invertido</span><strong id="padreTotalGastado">$0,00</strong></div>
-          <div class="estadistica"><span>Transacciones Realizadas</span><strong id="padreTotalTransacciones">0</strong></div>
-          <div class="estadistica"><span>Estado General</span><strong class="estado-al-dia">Al día</strong></div>
+        <!-- PANEL DINÁMICO PARA SERVICIOS ADICIONALES SELECCIONADOS -->
+        <div id="extraPanel" class="extra-panel">
+          <h3 id="extraTitle" style="color: var(--verde-oscuro); margin-bottom: 6px;"></h3>
+          <p id="extraContent" style="color: var(--texto-secundario); font-size: 0.95rem;"></p>
         </div>
+      </div>
 
-        <div class="tabla-contenedor">
-          <h3>Historial Detallado de Pagos y Compras</h3>
-          <div class="tabla-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Fecha y Hora</th>
-                  <th>Titular / Pagador</th>
-                  <th>Cédula</th>
-                  <th>Concepto / Detalle</th>
-                  <th>Cuenta / Método</th>
-                  <th>Monto</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody id="tablaHistorialPadre">
-                <tr><td colspan="7">No hay pagos o compras registradas aún.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <!-- COLUMNA DERECHA (BARRA LATERAL: UNIFORMES, LIBROS Y MÁS) -->
+      <aside class="sidebar-right">
+        <h3>Otros Servicios</h3>
+        <div class="side-menu">
+          <button class="side-item" onclick="mostrarServicio('Uniformes', 'Consulta tallas disponibles, uniformes de diario y educación física.')">
+            <div class="side-icon">👕</div>
+            <div class="side-info">
+              <strong>Uniformes</strong>
+              <span>Diario y cultura física</span>
+            </div>
+          </button>
 
-      <!-- 10. ADMINISTRACIÓN -->
-      <section id="admin" class="vista oculto con-marca-agua">
-        <div class="encabezado-seccion">
-          <span class="etiqueta">SECRETARÍA & RECTORADO</span>
-          <h2>1. Administración General</h2>
-          <p>Control e información institucional de matriculados y valores cobrados.</p>
-        </div>
+          <button class="side-item" onclick="mostrarServicio('Libros y Útiles', 'Lista oficial de textos escolares, plataformas digitales y materiales.')">
+            <div class="side-icon">📚</div>
+            <div class="side-info">
+              <strong>Libros</strong>
+              <span>Textos y guías del año</span>
+            </div>
+          </button>
 
-        <div class="estadisticas">
-          <div class="estadistica"><span>Matrículas registradas</span><strong id="totalMatriculas">0</strong></div>
-          <div class="estadistica"><span>Valor registrado</span><strong id="totalImporte">$0,00</strong></div>
-          <div class="estadistica"><span>Pensiones pagadas</span><strong id="totalPensiones">0</strong></div>
-        </div>
+          <button class="side-item" onclick="mostrarServicio('Transporte Escolar', 'Rutas habilitadas, horarios y mensualidad de recorrido puerta a puerta.')">
+            <div class="side-icon">🚌</div>
+            <div class="side-info">
+              <strong>Transporte</strong>
+              <span>Rutas y recorridos</span>
+            </div>
+          </button>
 
-        <div class="tabla-contenedor">
-          <h3>Estudiantes registrados</h3>
-          <div class="tabla-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Cédula</th>
-                  <th>Estudiante</th>
-                  <th>Curso</th>
-                  <th>Matrícula</th>
-                  <th>Estado</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody id="tablaMatriculas">
-                <tr><td colspan="6">Todavía no hay registros.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 11. COMPROBACIÓN DE PAGOS -->
-      <section id="comprobacion-pagos" class="vista oculto con-marca-agua">
-        <div class="encabezado-seccion">
-          <span class="etiqueta">SECRETARÍA & RECTORADO</span>
-          <h2>2. Comprobación de Pagos</h2>
-          <p>Verificación de transacciones, depósitos y registros recibidos por parte de los representantes.</p>
-        </div>
-
-        <div class="tabla-contenedor">
-          <h3>Auditoría de Pagos Institucionales</h3>
-          <div class="tabla-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Fecha / Hora</th>
-                  <th>Representante</th>
-                  <th>Cédula</th>
-                  <th>Concepto</th>
-                  <th>Cuenta Censurada</th>
-                  <th>Monto</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody id="tablaComprobacionSecretaria">
-                <tr><td colspan="7">Cargando registros del sistema...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="pie">
-      <div class="pie-linea"></div>
-      <div class="footer-contenido-flex">
-        <div class="footer-brand">
-          <div class="contenedor-escudo-cuadrado-sm">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0RnG2zZcU15QWOYBN-RjEuvFzabnFl7qP1TYqIMdxVw&s=10" alt="Escudo" class="imagen-escudo">
-          </div>
-          <div class="footer-texto">
-            <h3>U.E.P. “DOCE DE OCTUBRE”</h3>
-            <p>Educación, responsabilidad y futuro. | Fernanda Solange Vite Vera</p>
-          </div>
-        </div>
-        <div>
-          <button type="button" class="nav-btn btn-salir" onclick="cerrarSesion()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-            <span>Salir / Cambiar Perfil</span>
+          <button class="side-item" onclick="mostrarServicio('Certificados y Más', 'Solicitud de certificados de matrícula, conducta, pase de año y otros trámites.')">
+            <div class="side-icon">📄</div>
+            <div class="side-info">
+              <strong>Certificados y Más</strong>
+              <span>Trámites y documentación</span>
+            </div>
           </button>
         </div>
-      </div>
-    </footer>
+      </aside>
 
-    <div id="notificacion" class="notificacion" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <!-- ONDA DECORATIVA INFERIOR (AMARILLO Y VERDE COMO EL EJEMPLO) -->
+  <div class="wave-bottom">
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <!-- Franja amarilla superior de la onda inferior -->
+      <path fill="#f7b500" d="M0,75 C520,5 1060,25 1440,105 L1440,160 L0,160 Z"></path>
+      <!-- Franja verde intermedia -->
+      <path fill="#117a28" d="M0,95 C520,25 1060,45 1440,122 L1440,160 L0,160 Z"></path>
+      <!-- Franja verde oscura base -->
+      <path fill="#08591c" d="M0,115 C520,45 1060,65 1440,138 L1440,160 L0,160 Z"></path>
+    </svg>
   </div>
 
   <script>
-    // ============ CONEXIÓN A SUPABASE (PEGA AQUÍ TUS CREDENCIALES) ============
-    const SUPABASE_URL = "https://pxbxqnmkisnpzayufruq.supabase.co/rest/v1/";
-    const SUPABASE_KEY = "sb_publishable_M4n-2xYZNQr-Vl5hXs7vew_2iNwny3R";
-    const db = (SUPABASE_URL.startsWith("http") && SUPABASE_KEY.length > 10)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    // =========================================================================
+    // 1. CONEXIÓN CORRECTA A SUPABASE
+    // IMPORTANTE: La URL debe ir SIN "/rest/v1/" al final para evitar el error
+    // "Invalid path specified in request URL".
+    // =========================================================================
+    const SUPABASE_URL = 'https://pxbxqnmkisnpzayufruq.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_M4n-2xYZNQr-Vl5hXs7vew_2iNwny3R';
 
-    // ============ CREDENCIALES ÚNICAS DE SECRETARÍA ============
-    const USUARIO_SECRETARIA = "Raquel12Octubre";
-    const CLAVE_SECRETARIA = "FV12OCTOBER";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ============ CONSTANTES ============
-    const VALOR_MATRICULA = 50;
-    const VALOR_PENSION = 50;
+    // =========================================================================
+    // 2. CONFIGURACIÓN DE TABLA Y COLUMNAS (Ajusta estos nombres a tu BD)
+    // =========================================================================
+    const TABLA_ESTUDIANTES = 'estudiantes'; // Cambia por el nombre exacto de tu tabla
+    const COLUMNA_CEDULA = 'cedula';         // Cambia por el nombre exacto de tu columna
 
-    const MESES = [
-      "Septiembre", "Octubre", "Noviembre", "Diciembre", "Enero",
-      "Febrero", "Marzo", "Abril", "Mayo", "Junio"
-    ];
+    const formCedula = document.getElementById('formCedula');
+    const inputCedula = document.getElementById('inputCedula');
+    const btnVerificar = document.getElementById('btnVerificar');
+    const statusBar = document.getElementById('statusBar');
 
-    const VISTAS_TUTOR = ["inicio", "matricula", "pension", "uniformes", "libros", "registros"];
-    const VISTAS_STAFF = ["admin", "comprobacion-pagos"];
+    formCedula.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cedula = inputCedula.value.trim();
 
-    let usuarioActualClave = "";
-    let nombreTutorActual = "";
-    let cedulaTutorActual = "";
-    let rolActual = "";
+      if (!cedula) return;
 
-    // ============ UTILIDADES ============
-    function esc(texto) {
-      return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
+      btnVerificar.disabled = true;
+      btnVerificar.textContent = 'Verificando...';
+      statusBar.className = 'status-bar';
+      statusBar.style.display = 'none';
 
-    function obtenerFechaHoraExacta() {
-      return new Date().toLocaleString("es-EC", {
-        year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", second: "2-digit"
-      });
-    }
-
-    function censurarCuenta(numeroCuenta = "4589123456784821") {
-      return `**** **** **** ${numeroCuenta.slice(-4)}`;
-    }
-
-    function mostrarNotificacion(mensaje) {
-      const noti = document.getElementById("notificacion");
-      if (!noti) return;
-      noti.textContent = mensaje;
-      noti.classList.add("mostrar");
-      setTimeout(() => noti.classList.remove("mostrar"), 4000);
-    }
-
-    function aplicarMenuPorRol(rol) {
-      rolActual = rol;
-      document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
-        btn.classList.toggle("oculto", btn.getAttribute("data-rol") !== rol);
-      });
-    }
-
-    // ============ CAMBIO ENTRE INICIAR SESIÓN Y REGISTRARSE (PADRES) ============
-    function cambiarModoPadre(modo) {
-      const esRegistro = modo === "registro";
-      document.getElementById("tabIniciarPadre").classList.toggle("activa", !esRegistro);
-      document.getElementById("tabRegistrarsePadre").classList.toggle("activa", esRegistro);
-
-      document.getElementById("formLoginPadre").classList.toggle("oculto", esRegistro);
-      document.getElementById("formRegistroPadre").classList.toggle("oculto", !esRegistro);
-
-      document.getElementById("tituloAccesoPadre").textContent = esRegistro
-        ? "Crear Cuenta de Tutor/a"
-        : "Iniciar Sesión";
-
-      document.getElementById("subtituloAccesoPadre").textContent = esRegistro
-        ? "Registre su nombre completo, cédula y contraseña para acceder desde cualquier dispositivo."
-        : "Ingrese con su nombre de usuario o número de cédula y su contraseña.";
-    }
-
-    // ============ INICIO Y EVENTOS ============
-    document.addEventListener("DOMContentLoaded", () => {
-      document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
-        const vista = btn.getAttribute("data-vista");
-        if (vista) btn.addEventListener("click", () => cambiarVistaActiva(vista));
-      });
-
-      document.querySelectorAll("[data-ir]").forEach((el) => {
-        el.addEventListener("click", () => cambiarVistaActiva(el.getAttribute("data-ir")));
-      });
-
-      // ---- Registro de Padres / Tutores (Consultas separadas para evitar error en URL) ----
-      document.getElementById("formRegistroPadre").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const nombre = document.getElementById("nombreRegistroPadreInput").value.trim();
-        const cedula = document.getElementById("cedulaRegistroPadreInput").value.trim();
-        const clave = document.getElementById("claveRegistroPadreInput").value;
-
-        if (!nombre || !/^[0-9]{10}$/.test(cedula) || clave.length < 6) {
-          mostrarNotificacion("Complete su nombre, una cédula de 10 dígitos y una clave de 6+ caracteres.");
-          return;
-        }
-
-        if (!db) {
-          mostrarNotificacion("Configure primero la URL y KEY de su nuevo proyecto de Supabase.");
-          return;
-        }
-
-        // 1. Verificar si ya existe la cédula
-        const { data: porCedula, error: errorCedula } = await db
-          .from("tutores_portal")
-          .select("id")
-          .eq("cedula", cedula)
+      try {
+        // Consulta limpia usando el cliente de Supabase
+        const { data, error } = await supabaseClient
+          .from(TABLA_ESTUDIANTES)
+          .select('*')
+          .eq(COLUMNA_CEDULA, cedula)
           .maybeSingle();
 
-        if (errorCedula) {
-          mostrarNotificacion("Error al verificar cédula: " + errorCedula.message);
+        if (error) {
+          throw error;
+        }
+
+        if (!data) {
+          mostrarError(`No se encontró ningún registro asociado a la cédula ${cedula}.`);
+          limpiarValores();
           return;
         }
 
-        if (porCedula) {
-          mostrarNotificacion("Ya existe una cuenta registrada con ese número de cédula.");
-          return;
-        }
+        // Mostrar datos encontrados
+        const nombreCompleto = data.nombre || data.estudiante || 'Representante / Estudiante';
+        statusBar.className = 'status-bar status-success';
+        statusBar.innerHTML = `
+          <span><strong>Cédula verificada:</strong> ${cedula} — ${nombreCompleto}</span>
+          <span>Estado de cuenta actualizado</span>
+        `;
 
-        // 2. Verificar si ya existe el nombre completo
-        const { data: porNombre, error: errorNombre } = await db
-          .from("tutores_portal")
-          .select("id")
-          .ilike("nombre_completo", nombre)
-          .maybeSingle();
+        // Actualizar cuadros de Matrícula y Pensión según tus columnas de Supabase
+        const montoMatricula = Number(data.valor_matricula ?? data.matricula ?? 0).toFixed(2);
+        const montoPension = Number(data.valor_pension ?? data.pension ?? 0).toFixed(2);
 
-        if (errorNombre) {
-          mostrarNotificacion("Error al verificar nombre: " + errorNombre.message);
-          return;
-        }
+        document.getElementById('valorMatricula').textContent = `$${montoMatricula}`;
+        document.getElementById('valorPension').textContent = `$${montoPension}`;
 
-        if (porNombre) {
-          mostrarNotificacion("Ya existe una cuenta registrada con ese nombre completo.");
-          return;
-        }
+        actualizarBadge('estadoMatricula', data.estado_matricula || (montoMatricula > 0 ? 'Pendiente' : 'Al día'));
+        actualizarBadge('estadoPension', data.estado_pension || (montoPension > 0 ? 'Pendiente' : 'Al día'));
 
-        // 3. Insertar nueva cuenta
-        const { error: errorInsert } = await db
-          .from("tutores_portal")
-          .insert([{
-            nombre_completo: nombre,
-            cedula: cedula,
-            clave: clave,
-            rol: "tutor"
-          }]);
-
-        if (errorInsert) {
-          mostrarNotificacion("No se pudo crear la cuenta: " + errorInsert.message);
-          return;
-        }
-
-        e.target.reset();
-        cambiarModoPadre("login");
-        document.getElementById("identificadorPadreInput").value = nombre;
-        mostrarNotificacion("Cuenta creada con éxito. Ya puede iniciar sesión desde cualquier dispositivo.");
-      });
-
-      // ---- Login Padres / Tutores (Nombre de usuario o Cédula + Contraseña) ----
-      document.getElementById("formLoginPadre").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const identificador = document.getElementById("identificadorPadreInput").value.trim();
-        const clave = document.getElementById("claveLoginPadreInput").value;
-
-        if (!identificador || !clave) {
-          mostrarNotificacion("Ingrese su usuario o cédula y su contraseña.");
-          return;
-        }
-
-        if (!db) {
-          mostrarNotificacion("Configure primero la URL y KEY de su nuevo proyecto de Supabase.");
-          return;
-        }
-
-        const esCedula = /^[0-9]{10}$/.test(identificador);
-        const query = db
-          .from("tutores_portal")
-          .select("id, nombre_completo, cedula, clave, rol");
-
-        const { data: tutor, error } = esCedula
-          ? await query.eq("cedula", identificador).maybeSingle()
-          : await query.ilike("nombre_completo", identificador).maybeSingle();
-
-        if (error || !tutor || tutor.clave !== clave) {
-          mostrarNotificacion("Usuario/cédula o contraseña incorrectos.");
-          return;
-        }
-
-        usuarioActualClave = tutor.cedula || tutor.nombre_completo;
-        nombreTutorActual = tutor.nombre_completo;
-        cedulaTutorActual = tutor.cedula;
-        aplicarMenuPorRol("tutor");
-        document.getElementById("menuPrincipal").classList.remove("oculto");
-        cambiarVistaActiva("inicio");
-        await actualizarVistaRegistrosPadre();
-        mostrarNotificacion(`Bienvenido/a, ${tutor.nombre_completo}`);
-      });
-
-      // ---- Login Secretaría (Usuario único y Contraseña única) ----
-      document.getElementById("formLoginSecretaria").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const usuario = document.getElementById("usuarioSecretariaInput").value.trim();
-        const clave = document.getElementById("claveSecretariaInput").value;
-
-        if (usuario !== USUARIO_SECRETARIA || clave !== CLAVE_SECRETARIA) {
-          mostrarNotificacion("Usuario o contraseña de Secretaría incorrectos.");
-          return;
-        }
-
-        usuarioActualClave = USUARIO_SECRETARIA;
-        nombreTutorActual = "Secretaría / Rectorado";
-        cedulaTutorActual = "";
-        aplicarMenuPorRol("staff");
-        document.getElementById("menuPrincipal").classList.remove("oculto");
-        cambiarVistaActiva("admin");
-        await actualizarVistaAdmin();
-        await actualizarVistaComprobacionSecretaria();
-        mostrarNotificacion("Acceso administrativo concedido.");
-      });
-
-      // ---- Uniformes ----
-      const selectPrenda = document.getElementById("prendaUniforme");
-      if (selectPrenda) {
-        selectPrenda.addEventListener("change", actualizarCalculoUniforme);
-        document.getElementById("cantidadUniforme").addEventListener("input", actualizarCalculoUniforme);
-      }
-      const btnAgregarUniforme = document.getElementById("agregarUniforme");
-      if (btnAgregarUniforme) btnAgregarUniforme.addEventListener("click", registrarCompraUniforme);
-
-      // ---- Libros ----
-      const selectCursoLibros = document.getElementById("cursoLibros");
-      if (selectCursoLibros) {
-        selectCursoLibros.addEventListener("change", () => {
-          const precio = parseFloat(selectCursoLibros.options[selectCursoLibros.selectedIndex].getAttribute("data-precio")) || 0;
-          document.getElementById("precioLibros").textContent = `$${precio.toFixed(2)}`;
-        });
-      }
-      const btnConfirmarLibros = document.getElementById("confirmarLibros");
-      if (btnConfirmarLibros) btnConfirmarLibros.addEventListener("click", registrarCompraLibros);
-
-      // ---- Matrícula ----
-      const formMatricula = document.getElementById("formMatricula");
-      if (formMatricula) {
-        formMatricula.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          await registrarMatriculaEstudiante(e.target);
-        });
-      }
-
-      // ---- Consulta de pensiones ----
-      const formConsulta = document.getElementById("formConsulta");
-      if (formConsulta) {
-        formConsulta.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          await consultarPensionesEstudiante(e.target.cedula.value.trim());
-        });
+      } catch (err) {
+        console.error('Error completo:', err);
+        mostrarError(`Error al verificar cédula: ${err.message || 'No se pudo conectar con la base de datos'}`);
+      } finally {
+        btnVerificar.disabled = false;
+        btnVerificar.textContent = 'Verificar Cédula';
       }
     });
 
-    // ============ NAVEGACIÓN ============
-    function cambiarVistaActiva(idVista) {
-      if (VISTAS_STAFF.includes(idVista) && rolActual !== "staff") return;
-      if (VISTAS_TUTOR.includes(idVista) && rolActual !== "tutor") return;
-
-      document.querySelectorAll(".vista").forEach((v) => {
-        v.classList.remove("visible");
-        v.classList.add("oculto");
-      });
-      const destino = document.getElementById(idVista);
-      if (destino) {
-        destino.classList.remove("oculto");
-        destino.classList.add("visible");
+    function actualizarBadge(elementId, estado) {
+      const el = document.getElementById(elementId);
+      el.textContent = estado;
+      if (estado.toLowerCase().includes('pagad') || estado.toLowerCase().includes('día')) {
+        el.className = 'card-badge badge-pagado';
+      } else {
+        el.className = 'card-badge badge-pendiente';
       }
-      document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
-        btn.classList.toggle("activo", btn.getAttribute("data-vista") === idVista);
-      });
     }
 
-    function mostrarVistaSimple(ocultar, mostrar) {
-      const a = document.getElementById(ocultar);
-      const b = document.getElementById(mostrar);
-      a.classList.remove("visible");
-      a.classList.add("oculto");
-      b.classList.remove("oculto");
-      b.classList.add("visible");
+    function mostrarError(mensaje) {
+      statusBar.className = 'status-bar status-error';
+      statusBar.textContent = mensaje;
     }
 
-    function mostrarLoginPadres(modo = "login") {
-      cambiarModoPadre(modo);
-      mostrarVistaSimple("seleccion-perfil", "login-padres");
+    function limpiarValores() {
+      document.getElementById('valorMatricula').textContent = '$0.00';
+      document.getElementById('valorPension').textContent = '$0.00';
+      actualizarBadge('estadoMatricula', 'Sin datos');
+      actualizarBadge('estadoPension', 'Sin datos');
     }
 
-    function mostrarLoginSecretaria() {
-      mostrarVistaSimple("seleccion-perfil", "login-secretaria");
+    function seleccionarPago(concepto) {
+      const cedula = inputCedula.value.trim();
+      const panel = document.getElementById('extraPanel');
+      document.getElementById('extraTitle').textContent = `Detalle de pago: ${concepto}`;
+      document.getElementById('extraContent').textContent = cedula
+        ? `Has seleccionado gestionar el pago de ${concepto} para la cédula ${cedula}. Aquí puedes enlazar tu pasarela de pago o subida de comprobante.`
+        : `Por favor, verifica primero el número de cédula en la parte superior para continuar con ${concepto}.`;
+      panel.classList.add('active');
     }
 
-    function volverSeleccionPerfil() {
-      mostrarVistaSimple("login-padres", "seleccion-perfil");
-    }
-
-    function volverSeleccionPerfilSecretaria() {
-      mostrarVistaSimple("login-secretaria", "seleccion-perfil");
-    }
-
-    function cerrarSesion() {
-      usuarioActualClave = "";
-      nombreTutorActual = "";
-      cedulaTutorActual = "";
-      rolActual = "";
-      document.getElementById("menuPrincipal").classList.add("oculto");
-      document.querySelectorAll(".vista").forEach((v) => {
-        v.classList.remove("visible");
-        v.classList.add("oculto");
-      });
-      document.getElementById("seleccion-perfil").classList.remove("oculto");
-      document.getElementById("seleccion-perfil").classList.add("visible");
-      mostrarNotificacion("Sesión cerrada correctamente.");
-    }
-
-    // ============ REGISTRO DE TRANSACCIONES EN SUPABASE ============
-    async function registrarTransaccion(datosPago) {
-      if (!usuarioActualClave || !db) return;
-
-      const nueva = {
-        fecha_hora: obtenerFechaHoraExacta(),
-        titular: nombreTutorActual || datosPago.titular || "Tutor/a",
-        cedula: datosPago.cedula || cedulaTutorActual || "N/A",
-        concepto: datosPago.concepto,
-        detalle: datosPago.detalle,
-        cuenta_censurada: censurarCuenta(datosPago.numeroCuenta || "9876543210123456"),
-        monto: parseFloat(datosPago.monto),
-        estado: "Completado",
-        tutor_id: usuarioActualClave
-      };
-
-      const { error } = await db.from("transacciones").insert([nueva]);
-      if (error) {
-        mostrarNotificacion("Error al guardar transacción: " + error.message);
-        return;
-      }
-
-      await actualizarVistaRegistrosPadre();
-      await actualizarVistaComprobacionSecretaria();
-    }
-
-    // ============ HISTORIAL DEL TUTOR ============
-    async function actualizarVistaRegistrosPadre() {
-      if (!usuarioActualClave || !db) return;
-      const totalGastadoEl = document.getElementById("padreTotalGastado");
-      const totalTransaccionesEl = document.getElementById("padreTotalTransacciones");
-      const tabla = document.getElementById("tablaHistorialPadre");
-      if (!tabla) return;
-
-      const { data: historial, error } = await db
-        .from("transacciones")
-        .select("*")
-        .eq("tutor_id", usuarioActualClave)
-        .order("id", { ascending: false });
-
-      if (error || !historial || historial.length === 0) {
-        tabla.innerHTML = `<tr><td colspan="7">No hay pagos o compras registradas aún.</td></tr>`;
-        if (totalGastadoEl) totalGastadoEl.textContent = "$0.00";
-        if (totalTransaccionesEl) totalTransaccionesEl.textContent = "0";
-        return;
-      }
-
-      let totalGastado = 0;
-      let html = "";
-      historial.forEach((t) => {
-        const montoNum = parseFloat(t.monto) || 0;
-        totalGastado += montoNum;
-        html += `
-          <tr>
-            <td><small class="detalle-resumen">${esc(t.fecha_hora)}</small></td>
-            <td>${esc(t.titular)}</td>
-            <td>${esc(t.cedula)}</td>
-            <td><strong>${esc(t.concepto)}</strong><br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
-            <td><code>${esc(t.cuenta_censurada)}</code></td>
-            <td class="estado-pagado">$${montoNum.toFixed(2)}</td>
-            <td><span class="estado-pagado">${esc(t.estado)}</span></td>
-          </tr>`;
-      });
-      tabla.innerHTML = html;
-      if (totalGastadoEl) totalGastadoEl.textContent = `$${totalGastado.toFixed(2)}`;
-      if (totalTransaccionesEl) totalTransaccionesEl.textContent = historial.length;
-    }
-
-    // ============ MATRÍCULAS ============
-    async function registrarMatriculaEstudiante(form) {
-      if (!db) return;
-      const formData = new FormData(form);
-      const cedula = formData.get("cedula").trim();
-
-      const { data: existente } = await db
-        .from("estudiantes")
-        .select("id")
-        .eq("cedula", cedula)
-        .maybeSingle();
-
-      if (existente) {
-        alert("Ya existe un estudiante registrado con esta cédula.");
-        return;
-      }
-
-      const nuevo = {
-        cedula,
-        fecha_nacimiento: formData.get("fechaNacimiento"),
-        nombres: formData.get("nombres").trim(),
-        apellidos: formData.get("apellidos").trim(),
-        curso: formData.get("curso"),
-        representante: nombreTutorActual || formData.get("representante").trim(),
-        correo: formData.get("correo").trim(),
-        telefono: formData.get("telefono").trim(),
-        matricula_pagada: true,
-        pensiones: MESES.map((mes) => ({ mes, pagado: false })),
-        tutor_id: usuarioActualClave
-      };
-
-      const { error } = await db.from("estudiantes").insert([nuevo]);
-      if (error) {
-        alert("No se pudo registrar la matrícula: " + error.message);
-        return;
-      }
-
-      await registrarTransaccion({
-        titular: nuevo.representante,
-        cedula,
-        concepto: "Matrícula Escolar",
-        detalle: `Estudiante: ${nuevo.nombres} ${nuevo.apellidos} (${nuevo.curso})`,
-        monto: VALOR_MATRICULA
-      });
-
-      alert("Matrícula registrada exitosamente en la nube.");
-      form.reset();
-      cambiarVistaActiva("inicio");
-      await actualizarVistaAdmin();
-    }
-
-    // ============ PENSIONES ============
-    async function consultarPensionesEstudiante(cedula) {
-      if (!db) return;
-      const contenedor = document.getElementById("resultadoPension");
-
-      const { data: estudiante, error } = await db
-        .from("estudiantes")
-        .select("*")
-        .eq("cedula", cedula)
-        .maybeSingle();
-
-      if (error || !estudiante) {
-        contenedor.innerHTML = `<p class="estado-pendiente">No se encontró ningún estudiante con la cédula ${esc(cedula)}.</p>`;
-        contenedor.classList.remove("oculto");
-        return;
-      }
-
-      const cedulaSegura = String(estudiante.cedula).replace(/\D/g, "");
-      let htmlMeses = "";
-      (estudiante.pensiones || []).forEach((p, index) => {
-        htmlMeses += `
-          <div class="mes" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 10px 14px; background: var(--fondo); border-radius: 8px; border: 1px solid var(--borde);">
-            <div><strong>${esc(p.mes)}</strong><br><small class="detalle-resumen">$50,00</small></div>
-            <div>
-              <span class="${p.pagado ? "estado-pagado" : "estado-pendiente"}">${p.pagado ? "Pagado" : "Pendiente"}</span>
-              ${!p.pagado ? `<button type="button" class="boton boton-amarillo" style="padding: 5px 12px; font-size: 11px; margin-left: 10px;" onclick="pagarPension('${cedulaSegura}', ${index})">Pagar</button>` : ""}
-            </div>
-          </div>`;
-      });
-
-      contenedor.innerHTML = `
-        <h3 style="color: var(--verde-oscuro); margin: 0 0 6px;">Estudiante: ${esc(estudiante.nombres)} ${esc(estudiante.apellidos)}</h3>
-        <p class="detalle-resumen">Curso: <strong>${esc(estudiante.curso)}</strong> | Representante: ${esc(estudiante.representante)}</p>
-        <div style="margin-top: 15px;">${htmlMeses}</div>`;
-      contenedor.classList.remove("oculto");
-    }
-
-    async function pagarPension(cedula, indexMes) {
-      if (!db) return;
-      const { data: estudiante, error } = await db
-        .from("estudiantes")
-        .select("*")
-        .eq("cedula", cedula)
-        .maybeSingle();
-
-      if (error || !estudiante) return;
-
-      const pensionesActualizadas = [...estudiante.pensiones];
-      pensionesActualizadas[indexMes].pagado = true;
-      const mes = pensionesActualizadas[indexMes].mes;
-
-      const { error: errorUpdate } = await db
-        .from("estudiantes")
-        .update({ pensiones: pensionesActualizadas })
-        .eq("cedula", cedula);
-
-      if (errorUpdate) {
-        alert("Error al registrar el pago: " + errorUpdate.message);
-        return;
-      }
-
-      await registrarTransaccion({
-        titular: estudiante.representante,
-        cedula,
-        concepto: "Pago de Pensión",
-        detalle: `Mensualidad de ${mes} - ${estudiante.nombres} ${estudiante.apellidos}`,
-        monto: VALOR_PENSION
-      });
-
-      alert(`Pensión de ${mes} pagada con éxito.`);
-      await consultarPensionesEstudiante(cedula);
-      await actualizarVistaAdmin();
-    }
-
-    // ============ UNIFORMES ============
-    function actualizarCalculoUniforme() {
-      const select = document.getElementById("prendaUniforme");
-      const cantidad = parseInt(document.getElementById("cantidadUniforme").value) || 1;
-      const option = select.options[select.selectedIndex];
-      const precio = parseFloat(option.getAttribute("data-precio")) || 0;
-      document.getElementById("infoPrecio").textContent = `$${precio.toFixed(2)} c/u`;
-      document.getElementById("totalUniforme").textContent = `$${(precio * cantidad).toFixed(2)}`;
-    }
-
-    async function registrarCompraUniforme() {
-      const select = document.getElementById("prendaUniforme");
-      const prenda = select.value;
-      const talla = document.getElementById("tallaUniforme").value;
-      const cantidad = parseInt(document.getElementById("cantidadUniforme").value) || 1;
-
-      if (!prenda || !talla) {
-        alert("Por favor seleccione una prenda y una talla.");
-        return;
-      }
-
-      const precio = parseFloat(select.options[select.selectedIndex].getAttribute("data-precio")) || 0;
-      await registrarTransaccion({
-        concepto: "Compra de Uniforme",
-        detalle: `${cantidad}x ${prenda} (Talla: ${talla})`,
-        monto: precio * cantidad
-      });
-
-      alert("Compra de uniforme agregada y registrada con éxito.");
-      document.getElementById("formularioUniformes").reset();
-      actualizarCalculoUniforme();
-    }
-
-    // ============ LIBROS ============
-    async function registrarCompraLibros() {
-      const selectCurso = document.getElementById("cursoLibros");
-      const estudiante = document.getElementById("estudianteLibros").value.trim();
-      const curso = selectCurso.value;
-      const precio = parseFloat(selectCurso.options[selectCurso.selectedIndex].getAttribute("data-precio")) || 0;
-
-      if (!estudiante || !curso || precio === 0) {
-        alert("Por favor ingrese el estudiante y seleccione un curso válido.");
-        return;
-      }
-
-      await registrarTransaccion({
-        concepto: "Adquisición de Libros",
-        detalle: `Paquete de textos para ${estudiante} (${curso})`,
-        monto: precio
-      });
-
-      alert("Pedido de libros confirmado y registrado con éxito.");
-      document.getElementById("formularioLibros").reset();
-      document.getElementById("precioLibros").textContent = "$0.00";
-    }
-
-    // ============ PANEL ADMINISTRATIVO ============
-    async function actualizarVistaAdmin() {
-      if (!db) return;
-      const tabla = document.getElementById("tablaMatriculas");
-      if (!tabla) return;
-
-      const { data: estudiantes, error } = await db
-        .from("estudiantes")
-        .select("*")
-        .order("id", { ascending: false });
-
-      if (error || !estudiantes || estudiantes.length === 0) {
-        tabla.innerHTML = `<tr><td colspan="6">Todavía no hay registros de estudiantes.</td></tr>`;
-        document.getElementById("totalMatriculas").textContent = "0";
-        document.getElementById("totalImporte").textContent = "$0.00";
-        document.getElementById("totalPensiones").textContent = "0";
-        return;
-      }
-
-      let pensionesPagadas = 0;
-      let html = "";
-      estudiantes.forEach((est) => {
-        (est.pensiones || []).forEach((p) => { if (p.pagado) pensionesPagadas++; });
-        const cedulaSegura = String(est.cedula).replace(/\D/g, "");
-        html += `
-          <tr>
-            <td>${esc(est.cedula)}</td>
-            <td><strong>${esc(est.nombres)} ${esc(est.apellidos)}</strong><br><small class="detalle-resumen">Rep: ${esc(est.representante)}</small></td>
-            <td>${esc(est.curso)}</td>
-            <td>$${VALOR_MATRICULA.toFixed(2)}</td>
-            <td><span class="estado-pagado">Matriculado</span></td>
-            <td><button type="button" class="tabla-accion" onclick="eliminarEstudiante('${cedulaSegura}')">Eliminar</button></td>
-          </tr>`;
-      });
-      tabla.innerHTML = html;
-
-      document.getElementById("totalMatriculas").textContent = estudiantes.length;
-      document.getElementById("totalImporte").textContent = `$${(estudiantes.length * VALOR_MATRICULA).toFixed(2)}`;
-      document.getElementById("totalPensiones").textContent = pensionesPagadas;
-    }
-
-    async function eliminarEstudiante(cedula) {
-      if (!db || !confirm("¿Está seguro de eliminar este estudiante del sistema?")) return;
-      const { error } = await db.from("estudiantes").delete().eq("cedula", cedula);
-      if (error) {
-        alert("Error al eliminar: " + error.message);
-        return;
-      }
-      await actualizarVistaAdmin();
-      alert("Estudiante eliminado correctamente.");
-    }
-
-    // ============ AUDITORÍA DE PAGOS ============
-    async function actualizarVistaComprobacionSecretaria() {
-      if (!db) return;
-      const tabla = document.getElementById("tablaComprobacionSecretaria");
-      if (!tabla) return;
-
-      const { data: historial, error } = await db
-        .from("transacciones")
-        .select("*")
-        .order("id", { ascending: false });
-
-      if (error || !historial || historial.length === 0) {
-        tabla.innerHTML = `<tr><td colspan="7">No hay transacciones registradas en el sistema aún.</td></tr>`;
-        return;
-      }
-
-      let html = "";
-      historial.forEach((t) => {
-        const montoNum = parseFloat(t.monto) || 0;
-        html += `
-          <tr>
-            <td><small class="detalle-resumen">${esc(t.fecha_hora)}</small></td>
-            <td><strong>${esc(t.titular)}</strong></td>
-            <td>${esc(t.cedula)}</td>
-            <td>${esc(t.concepto)}<br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
-            <td><code>${esc(t.cuenta_censurada)}</code></td>
-            <td class="estado-pagado">$${montoNum.toFixed(2)}</td>
-            <td><span class="estado-pagado">${esc(t.estado)}</span></td>
-          </tr>`;
-      });
-      tabla.innerHTML = html;
+    function mostrarServicio(titulo, descripcion) {
+      const panel = document.getElementById('extraPanel');
+      document.getElementById('extraTitle').textContent = titulo;
+      document.getElementById('extraContent').textContent = descripcion;
+      panel.classList.add('active');
     }
   </script>
 </body>
