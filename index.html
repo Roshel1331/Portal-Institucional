@@ -1,515 +1,539 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal de Pagos Institucional</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --verde-oscuro: #08591c;
-      --verde-medio: #117a28;
-      --amarillo-oro: #f7b500;
-      --amarillo-claro: #ffd000;
-      --fondo-pagina: #f8faf9;
-      --texto-principal: #1e293b;
-      --texto-secundario: #64748b;
-      --blanco: #ffffff;
-      --borde: #e2e8f0;
+// ============ CONEXIÓN A SUPABASE ============
+const SUPABASE_URL = "https://pxbxqnmkisnpzayufruq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_M4n-2xYZNQr-Vl5hXs7vew_2iNwny3R";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function obtenerPerfil(userId) {
+  const { data } = await db
+    .from("perfiles")
+    .select("nombre, rol")
+    .eq("id", userId)
+    .single();
+  return data;
+}
+
+// ============ CONSTANTES ============
+const VALOR_MATRICULA = 50;
+const VALOR_PENSION = 50;
+
+const MESES = [
+  "Septiembre", "Octubre", "Noviembre", "Diciembre", "Enero",
+  "Febrero", "Marzo", "Abril", "Mayo", "Junio"
+];
+
+const VISTAS_TUTOR = ["inicio", "matricula", "pension", "uniformes", "libros", "registros"];
+const VISTAS_STAFF = ["admin", "comprobacion-pagos"];
+
+let correoUsuarioActual = "";
+let nombreTutorActual = "";
+let rolActual = ""; // "tutor", "staff" o "" (sin sesión)
+
+// ============ UTILIDADES ============
+function esc(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function obtenerFechaHoraExacta() {
+  return new Date().toLocaleString("es-EC", {
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit"
+  });
+}
+
+function censurarCuenta(numeroCuenta = "4589123456784821") {
+  return `**** **** **** ${numeroCuenta.slice(-4)}`;
+}
+
+function mostrarNotificacion(mensaje) {
+  const noti = document.getElementById("notificacion");
+  if (!noti) return;
+  noti.textContent = mensaje;
+  noti.classList.add("mostrar");
+  setTimeout(() => noti.classList.remove("mostrar"), 4000);
+}
+
+// Muestra solo los botones del menú lateral que corresponden al rol
+function aplicarMenuPorRol(rol) {
+  rolActual = rol;
+  document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
+    btn.classList.toggle("oculto", btn.getAttribute("data-rol") !== rol);
+  });
+  document.getElementById("barraLateralDerecha").classList.remove("oculto");
+  document.getElementById("layoutAplicacion").classList.add("con-sidebar");
+}
+
+// ============ INICIO Y EVENTOS ============
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
+    const vista = btn.getAttribute("data-vista");
+    if (vista) btn.addEventListener("click", () => cambiarVistaActiva(vista));
+  });
+
+  document.querySelectorAll("[data-ir]").forEach((el) => {
+    el.addEventListener("click", () => cambiarVistaActiva(el.getAttribute("data-ir")));
+  });
+
+  // ---- Login Padres / Tutores ----
+  document.getElementById("formLoginPadre").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const correo = document.getElementById("correoPadreInput").value.trim();
+    const clave = document.getElementById("clavePadreInput").value;
+    const { data, error } = await db.auth.signInWithPassword({ email: correo, password: clave });
+    if (error) {
+      mostrarNotificacion("Correo o contraseña incorrectos.");
+      return;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    const perfil = await obtenerPerfil(data.user.id);
+    if (!perfil || perfil.rol !== "tutor") {
+      await db.auth.signOut();
+      mostrarNotificacion("Esta cuenta no es de tutor/a.");
+      return;
     }
+    correoUsuarioActual = correo;
+    nombreTutorActual = perfil.nombre;
+    aplicarMenuPorRol("tutor");
+    document.getElementById("menuPrincipal").classList.remove("oculto");
+    cambiarVistaActiva("inicio");
+    actualizarVistaRegistrosPadre();
+    mostrarNotificacion(`Bienvenido/a, ${perfil.nombre}`);
+  });
 
-    body {
-      background-color: var(--fondo-pagina);
-      color: var(--texto-principal);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow-x: hidden;
+  // ---- Crear cuenta de tutor ----
+  document.getElementById("btnCrearCuenta").addEventListener("click", async () => {
+    const nombre = document.getElementById("nombreTutorInput").value.trim();
+    const correo = document.getElementById("correoPadreInput").value.trim();
+    const clave = document.getElementById("clavePadreInput").value;
+    if (!nombre || !correo || clave.length < 6) {
+      mostrarNotificacion("Ingrese nombre, correo y una contraseña de 6+ caracteres.");
+      return;
     }
+    const { error } = await db.auth.signUp({
+      email: correo,
+      password: clave,
+      options: { data: { nombre } }
+    });
+    mostrarNotificacion(
+      error
+        ? "No se pudo crear la cuenta: " + error.message
+        : "Cuenta creada. Revise su correo para confirmarla."
+    );
+  });
 
-    /* Ondas decorativas superiores e inferiores */
-    .wave-top,
-    .wave-bottom {
-      width: 100%;
-      line-height: 0;
-      position: relative;
-      z-index: 1;
+  // ---- Login Secretaría ----
+  document.getElementById("formLoginSecretaria").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const correo = document.getElementById("correoSecretariaInput").value.trim();
+    const clave = document.getElementById("claveSecretariaInput").value;
+    const { data, error } = await db.auth.signInWithPassword({ email: correo, password: clave });
+    if (error) {
+      mostrarNotificacion("Credenciales incorrectas.");
+      return;
     }
-
-    .wave-bottom {
-      margin-top: auto;
+    const perfil = await obtenerPerfil(data.user.id);
+    if (!perfil || !["secretaria", "rectorado"].includes(perfil.rol)) {
+      await db.auth.signOut();
+      mostrarNotificacion("Esta cuenta no tiene acceso administrativo.");
+      return;
     }
+    correoUsuarioActual = correo;
+    nombreTutorActual = perfil.nombre;
+    aplicarMenuPorRol("staff");
+    document.getElementById("menuPrincipal").classList.remove("oculto");
+    cambiarVistaActiva("admin");
+    actualizarVistaAdmin();
+    actualizarVistaComprobacionSecretaria();
+    mostrarNotificacion("Acceso administrativo concedido.");
+  });
 
-    .wave-top svg,
-    .wave-bottom svg {
-      display: block;
-      width: 100%;
-      height: 110px;
-    }
+  // ---- Uniformes ----
+  const selectPrenda = document.getElementById("prendaUniforme");
+  if (selectPrenda) {
+    selectPrenda.addEventListener("change", actualizarCalculoUniforme);
+    document.getElementById("cantidadUniforme").addEventListener("input", actualizarCalculoUniforme);
+  }
+  const btnAgregarUniforme = document.getElementById("agregarUniforme");
+  if (btnAgregarUniforme) btnAgregarUniforme.addEventListener("click", registrarCompraUniforme);
 
-    .container {
-      max-width: 1200px;
-      width: 94%;
-      margin: -24px auto 24px auto;
-      position: relative;
-      z-index: 2;
-      flex: 1;
-    }
+  // ---- Libros ----
+  const selectCursoLibros = document.getElementById("cursoLibros");
+  if (selectCursoLibros) {
+    selectCursoLibros.addEventListener("change", () => {
+      const precio = parseFloat(selectCursoLibros.options[selectCursoLibros.selectedIndex].getAttribute("data-precio")) || 0;
+      document.getElementById("precioLibros").textContent = `$${precio.toFixed(2)}`;
+    });
+  }
+  const btnConfirmarLibros = document.getElementById("confirmarLibros");
+  if (btnConfirmarLibros) btnConfirmarLibros.addEventListener("click", registrarCompraLibros);
 
-    /* Encabezado y buscador */
-    .header-box {
-      background: var(--blanco);
-      border-radius: 16px;
-      padding: 22px 28px;
-      box-shadow: 0 10px 25px rgba(8, 89, 28, 0.08);
-      border-top: 4px solid var(--verde-oscuro);
-      margin-bottom: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
+  // ---- Matrícula ----
+  const formMatricula = document.getElementById("formMatricula");
+  if (formMatricula) {
+    formMatricula.addEventListener("submit", (e) => {
+      e.preventDefault();
+      registrarMatriculaEstudiante(e.target);
+    });
+  }
 
-    .header-title h1 {
-      font-size: 1.5rem;
-      color: var(--verde-oscuro);
-      margin-bottom: 4px;
-    }
+  // ---- Consulta de pensiones ----
+  const formConsulta = document.getElementById("formConsulta");
+  if (formConsulta) {
+    formConsulta.addEventListener("submit", (e) => {
+      e.preventDefault();
+      consultarPensionesEstudiante(e.target.cedula.value.trim());
+    });
+  }
+});
 
-    .header-title p {
-      font-size: 0.92rem;
-      color: var(--texto-secundario);
-    }
+// ============ NAVEGACIÓN ============
+function cambiarVistaActiva(idVista) {
+  if (VISTAS_STAFF.includes(idVista) && rolActual !== "staff") return;
+  if (VISTAS_TUTOR.includes(idVista) && rolActual !== "tutor") return;
 
-    .search-form {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+  document.querySelectorAll(".vista").forEach((v) => {
+    v.classList.remove("visible");
+    v.classList.add("oculto");
+  });
+  const destino = document.getElementById(idVista);
+  if (destino) {
+    destino.classList.remove("oculto");
+    destino.classList.add("visible");
+  }
+  document.querySelectorAll(".navegacion .nav-btn").forEach((btn) => {
+    btn.classList.toggle("activo", btn.getAttribute("data-vista") === idVista);
+  });
+}
 
-    .search-form input {
-      padding: 11px 16px;
-      border: 2px solid var(--borde);
-      border-radius: 10px;
-      font-size: 0.98rem;
-      width: 230px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
+function mostrarVistaSimple(ocultar, mostrar) {
+  const a = document.getElementById(ocultar);
+  const b = document.getElementById(mostrar);
+  a.classList.remove("visible");
+  a.classList.add("oculto");
+  b.classList.remove("oculto");
+  b.classList.add("visible");
+}
 
-    .search-form input:focus {
-      border-color: var(--verde-medio);
-    }
+function volverSeleccionPerfil() { mostrarVistaSimple("login-padres", "seleccion-perfil"); }
+function volverSeleccionPerfilSecretaria() { mostrarVistaSimple("login-secretaria", "seleccion-perfil"); }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-medio));
-      color: var(--blanco);
-      border: none;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
+function cerrarSesion() {
+  db.auth.signOut();
+  correoUsuarioActual = "";
+  nombreTutorActual = "";
+  rolActual = "";
+  document.getElementById("menuPrincipal").classList.add("oculto");
+  document.getElementById("barraLateralDerecha").classList.add("oculto");
+  document.getElementById("layoutAplicacion").classList.remove("con-sidebar");
+  document.querySelectorAll(".vista").forEach((v) => {
+    v.classList.remove("visible");
+    v.classList.add("oculto");
+  });
+  document.getElementById("seleccion-perfil").classList.remove("oculto");
+  document.getElementById("seleccion-perfil").classList.add("visible");
+  mostrarNotificacion("Sesión cerrada correctamente.");
+}
 
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(8, 89, 28, 0.25);
-    }
+// ============ REGISTRO DE TRANSACCIONES (aún en localStorage) ============
+function registrarTransaccion(datosPago) {
+  if (!correoUsuarioActual) return;
+  const claveHistorial = `historial_${correoUsuarioActual}`;
+  const historialPadre = JSON.parse(localStorage.getItem(claveHistorial)) || [];
 
-    .status-bar {
-      margin-bottom: 18px;
-      padding: 13px 18px;
-      border-radius: 10px;
-      font-size: 0.94rem;
-      display: none;
-    }
+  const nueva = {
+    fechaHora: obtenerFechaHoraExacta(),
+    titular: nombreTutorActual || datosPago.titular || "Tutor/a",
+    cedula: datosPago.cedula || "N/A",
+    concepto: datosPago.concepto,
+    detalle: datosPago.detalle,
+    cuentaCensurada: censurarCuenta(datosPago.numeroCuenta || "9876543210123456"),
+    monto: parseFloat(datosPago.monto),
+    estado: "Completado"
+  };
 
-    .status-error {
-      display: block;
-      background-color: #fef2f2;
-      color: #b91c1c;
-      border-left: 5px solid #dc2626;
-    }
+  historialPadre.push(nueva);
+  localStorage.setItem(claveHistorial, JSON.stringify(historialPadre));
 
-    .status-success {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background-color: #f0fdf4;
-      color: var(--verde-oscuro);
-      border-left: 5px solid var(--verde-medio);
-    }
+  const historialGeneral = JSON.parse(localStorage.getItem("historial_general_colegio")) || [];
+  historialGeneral.push(nueva);
+  localStorage.setItem("historial_general_colegio", JSON.stringify(historialGeneral));
 
-    /* Cuadrícula principal + barra lateral derecha */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 24px;
-      align-items: start;
-    }
+  actualizarVistaRegistrosPadre();
+  actualizarVistaComprobacionSecretaria();
+}
 
-    .main-section-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--verde-oscuro);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+// ============ HISTORIAL DEL TUTOR ============
+function actualizarVistaRegistrosPadre() {
+  if (!correoUsuarioActual) return;
+  const historial = JSON.parse(localStorage.getItem(`historial_${correoUsuarioActual}`)) || [];
+  const totalGastadoEl = document.getElementById("padreTotalGastado");
+  const totalTransaccionesEl = document.getElementById("padreTotalTransacciones");
+  const tabla = document.getElementById("tablaHistorialPadre");
+  if (!tabla) return;
 
-    .main-section-title::before {
-      content: "";
-      display: inline-block;
-      width: 6px;
-      height: 22px;
-      background: linear-gradient(to bottom, var(--verde-oscuro), var(--amarillo-oro));
-      border-radius: 4px;
-    }
+  let totalGastado = 0;
+  if (historial.length === 0) {
+    tabla.innerHTML = `<tr><td colspan="7">No hay pagos o compras registradas aún.</td></tr>`;
+  } else {
+    let html = "";
+    historial.forEach((t) => {
+      totalGastado += t.monto;
+      html += `
+        <tr>
+          <td><small class="detalle-resumen">${esc(t.fechaHora)}</small></td>
+          <td>${esc(t.titular)}</td>
+          <td>${esc(t.cedula)}</td>
+          <td><strong>${esc(t.concepto)}</strong><br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
+          <td><code>${esc(t.cuentaCensurada)}</code></td>
+          <td class="estado-pagado">$${t.monto.toFixed(2)}</td>
+          <td><span class="estado-pagado">${esc(t.estado)}</span></td>
+        </tr>`;
+    });
+    tabla.innerHTML = html;
+  }
+  if (totalGastadoEl) totalGastadoEl.textContent = `$${totalGastado.toFixed(2)}`;
+  if (totalTransaccionesEl) totalTransaccionesEl.textContent = historial.length;
+}
 
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-      gap: 20px;
-    }
+// ============ MATRÍCULAS ============
+function registrarMatriculaEstudiante(form) {
+  const formData = new FormData(form);
+  const cedula = formData.get("cedula");
 
-    .pay-card {
-      background: var(--blanco);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--borde);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
+  const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
+  if (estudiantes.some((est) => est.cedula === cedula)) {
+    alert("Ya existe un estudiante registrado con esta cédula.");
+    return;
+  }
 
-    .pay-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 26px rgba(8, 89, 28, 0.12);
-    }
+  const nuevo = {
+    cedula,
+    fechaNacimiento: formData.get("fechaNacimiento"),
+    nombres: formData.get("nombres"),
+    apellidos: formData.get("apellidos"),
+    curso: formData.get("curso"),
+    representante: nombreTutorActual || formData.get("representante"),
+    correo: correoUsuarioActual || formData.get("correo"),
+    telefono: formData.get("telefono"),
+    matriculaPagada: true,
+    pensiones: MESES.map((mes) => ({ mes, pagado: false }))
+  };
 
-    .pay-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 8px;
-      background: linear-gradient(90deg, var(--verde-oscuro) 0%, var(--verde-medio) 62%, var(--amarillo-oro) 62%, var(--amarillo-claro) 100%);
-    }
+  estudiantes.push(nuevo);
+  localStorage.setItem("estudiantes_colegio", JSON.stringify(estudiantes));
 
-    .card-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-      width: fit-content;
-    }
+  registrarTransaccion({
+    titular: nuevo.representante,
+    cedula,
+    concepto: "Matrícula Escolar",
+    detalle: `Estudiante: ${nuevo.nombres} ${nuevo.apellidos} (${nuevo.curso})`,
+    monto: VALOR_MATRICULA
+  });
 
-    .badge-pendiente {
-      background: #fef3c7;
-      color: #b45309;
-    }
+  alert("Matrícula registrada exitosamente.");
+  form.reset();
+  cambiarVistaActiva("inicio");
+  actualizarVistaAdmin();
+}
 
-    .badge-pagado {
-      background: #dcfce7;
-      color: #15803d;
-    }
+// ============ PENSIONES ============
+function consultarPensionesEstudiante(cedula) {
+  const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
+  const estudiante = estudiantes.find((est) => est.cedula === cedula);
+  const contenedor = document.getElementById("resultadoPension");
 
-    .pay-card h2 {
-      font-size: 1.35rem;
-      color: var(--verde-oscuro);
-      margin-bottom: 6px;
-    }
+  if (!estudiante) {
+    contenedor.innerHTML = `<p class="estado-pendiente">No se encontró ningún estudiante con la cédula ${esc(cedula)}.</p>`;
+    contenedor.classList.remove("oculto");
+    return;
+  }
 
-    .pay-card .desc {
-      font-size: 0.9rem;
-      color: var(--texto-secundario);
-      margin-bottom: 18px;
-      line-height: 1.4;
-    }
-
-    .amount-box {
-      background: #f8fafc;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 18px;
-      border: 1px dashed #cbd5e1;
-    }
-
-    .amount-label {
-      font-size: 0.8rem;
-      color: var(--texto-secundario);
-      display: block;
-    }
-
-    .amount-value {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--texto-principal);
-    }
-
-    .btn-card {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      background-color: var(--amarillo-oro);
-      color: #1a202c;
-      transition: background-color 0.2s;
-    }
-
-    .btn-card:hover {
-      background-color: var(--amarillo-claro);
-    }
-
-    /* Barra lateral derecha */
-    .sidebar-right {
-      background: var(--blanco);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-      border-right: 5px solid var(--amarillo-oro);
-      border-top: 1px solid var(--borde);
-      border-bottom: 1px solid var(--borde);
-      border-left: 1px solid var(--borde);
-    }
-
-    .sidebar-right h3 {
-      font-size: 1.05rem;
-      color: var(--verde-oscuro);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 2px solid #f1f5f9;
-    }
-
-    .side-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .side-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: left;
-      width: 100%;
-    }
-
-    .side-item:hover {
-      background: #f0fdf4;
-      border-color: var(--verde-medio);
-      transform: translateX(-3px);
-    }
-
-    .side-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-medio));
-      color: var(--amarillo-claro);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-      flex-shrink: 0;
-    }
-
-    .side-info strong {
-      display: block;
-      font-size: 0.95rem;
-      color: var(--texto-principal);
-    }
-
-    .side-info span {
-      font-size: 0.8rem;
-      color: var(--texto-secundario);
-    }
-
-    /* Contenedor para que pegues aquí tus modales, tablas o secciones extra anteriores */
-    #contenedorLogicaAnterior {
-      margin-top: 20px;
-    }
-
-    @media (max-width: 860px) {
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-      }
-      .search-form input {
-        width: 100%;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <div class="wave-top">
-    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-      <path fill="#f7b500" d="M0,128 C380,175 920,35 1440,85 L1440,0 L0,0 Z"></path>
-      <path fill="#117a28" d="M0,112 C380,158 920,18 1440,68 L1440,0 L0,0 Z"></path>
-      <path fill="#08591c" d="M0,92 C380,138 920,0 1440,50 L1440,0 L0,0 Z"></path>
-    </svg>
-  </div>
-
-  <main class="container">
-    <section class="header-box">
-      <div class="header-title">
-        <h1>Portal de Pagos Institucional</h1>
-        <p>Ingrese la cédula del representante o estudiante para consultar valores</p>
-      </div>
-
-      <form class="search-form" id="formCedula">
-        <input
-          type="text"
-          id="inputCedula"
-          placeholder="Ej: 0912345678"
-          maxlength="13"
-          required
-        />
-        <button type="submit" class="btn-primary" id="btnVerificar">
-          Verificar Cédula
-        </button>
-      </form>
-    </section>
-
-    <div id="statusBar" class="status-bar"></div>
-
-    <div class="dashboard-grid">
-      <div>
-        <div class="main-section-title">Obligaciones Principales</div>
-
-        <div class="cards-grid">
-          <article class="pay-card">
-            <div>
-              <span class="card-badge badge-pendiente" id="estadoMatricula">Pendiente de consulta</span>
-              <h2>Matrícula Escolar</h2>
-              <p class="desc">
-                Inscripción y reserva de cupo para el período lectivo vigente.
-              </p>
-            </div>
-            <div>
-              <div class="amount-box">
-                <span class="amount-label">Valor a cancelar</span>
-                <span class="amount-value" id="valorMatricula">$0.00</span>
-              </div>
-              <button class="btn-card" id="btnGestionarMatricula">
-                Gestionar Matrícula
-              </button>
-            </div>
-          </article>
-
-          <article class="pay-card">
-            <div>
-              <span class="card-badge badge-pendiente" id="estadoPension">Pendiente de consulta</span>
-              <h2>Pensión Mensual</h2>
-              <p class="desc">
-                Mensualidad académica correspondiente al mes en curso.
-              </p>
-            </div>
-            <div>
-              <div class="amount-box">
-                <span class="amount-label">Valor a cancelar</span>
-                <span class="amount-value" id="valorPension">$0.00</span>
-              </div>
-              <button class="btn-card" id="btnGestionarPension">
-                Gestionar Pensión
-              </button>
-            </div>
-          </article>
+  const cedulaSegura = String(estudiante.cedula).replace(/\D/g, "");
+  let htmlMeses = "";
+  estudiante.pensiones.forEach((p, index) => {
+    htmlMeses += `
+      <div class="mes" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 10px 14px; background: var(--fondo); border-radius: 8px; border: 1px solid var(--borde);">
+        <div><strong>${esc(p.mes)}</strong><br><small class="detalle-resumen">$50,00</small></div>
+        <div>
+          <span class="${p.pagado ? "estado-pagado" : "estado-pendiente"}">${p.pagado ? "Pagado" : "Pendiente"}</span>
+          ${!p.pagado ? `<button type="button" class="boton boton-amarillo" style="padding: 5px 12px; font-size: 11px; margin-left: 10px;" onclick="pagarPension('${cedulaSegura}', ${index})">Pagar</button>` : ""}
         </div>
+      </div>`;
+  });
 
-        <!-- PEGA AQUÍ CUALQUIER BLOQUE HTML EXTRA QUE TENÍAS ANTES -->
-        <div id="contenedorLogicaAnterior"></div>
-      </div>
+  contenedor.innerHTML = `
+    <h3 style="color: var(--verde-oscuro); margin: 0 0 6px;">Estudiante: ${esc(estudiante.nombres)} ${esc(estudiante.apellidos)}</h3>
+    <p class="detalle-resumen">Curso: <strong>${esc(estudiante.curso)}</strong> | Representante: ${esc(estudiante.representante)}</p>
+    <div style="margin-top: 15px;">${htmlMeses}</div>`;
+  contenedor.classList.remove("oculto");
+}
 
-      <aside class="sidebar-right">
-        <h3>Otros Servicios</h3>
-        <div class="side-menu">
-          <button class="side-item" type="button" data-servicio="uniformes">
-            <div class="side-icon">👕</div>
-            <div class="side-info">
-              <strong>Uniformes</strong>
-              <span>Diario y cultura física</span>
-            </div>
-          </button>
+function pagarPension(cedula, indexMes) {
+  const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
+  const i = estudiantes.findIndex((est) => est.cedula === cedula);
+  if (i === -1) return;
 
-          <button class="side-item" type="button" data-servicio="libros">
-            <div class="side-icon">📚</div>
-            <div class="side-info">
-              <strong>Libros</strong>
-              <span>Textos y guías del año</span>
-            </div>
-          </button>
+  estudiantes[i].pensiones[indexMes].pagado = true;
+  localStorage.setItem("estudiantes_colegio", JSON.stringify(estudiantes));
 
-          <button class="side-item" type="button" data-servicio="transporte">
-            <div class="side-icon">🚌</div>
-            <div class="side-info">
-              <strong>Transporte</strong>
-              <span>Rutas y recorridos</span>
-            </div>
-          </button>
+  const mes = estudiantes[i].pensiones[indexMes].mes;
+  registrarTransaccion({
+    titular: estudiantes[i].representante,
+    cedula,
+    concepto: "Pago de Pensión",
+    detalle: `Mensualidad de ${mes} - ${estudiantes[i].nombres} ${estudiantes[i].apellidos}`,
+    monto: VALOR_PENSION
+  });
 
-          <button class="side-item" type="button" data-servicio="certificados">
-            <div class="side-icon">📄</div>
-            <div class="side-info">
-              <strong>Certificados y Más</strong>
-              <span>Trámites y documentación</span>
-            </div>
-          </button>
-        </div>
-      </aside>
-    </div>
-  </main>
+  alert(`Pensión de ${mes} pagada con éxito.`);
+  consultarPensionesEstudiante(cedula);
+  actualizarVistaAdmin();
+}
 
-  <div class="wave-bottom">
-    <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
-      <path fill="#f7b500" d="M0,75 C520,5 1060,25 1440,105 L1440,160 L0,160 Z"></path>
-      <path fill="#117a28" d="M0,95 C520,25 1060,45 1440,122 L1440,160 L0,160 Z"></path>
-      <path fill="#08591c" d="M0,115 C520,45 1060,65 1440,138 L1440,160 L0,160 Z"></path>
-    </svg>
-  </div>
+// ============ UNIFORMES ============
+function actualizarCalculoUniforme() {
+  const select = document.getElementById("prendaUniforme");
+  const cantidad = parseInt(document.getElementById("cantidadUniforme").value) || 1;
+  const option = select.options[select.selectedIndex];
+  const precio = parseFloat(option.getAttribute("data-precio")) || 0;
+  document.getElementById("infoPrecio").textContent = `$${precio.toFixed(2)} c/u`;
+  document.getElementById("totalUniforme").textContent = `$${(precio * cantidad).toFixed(2)}`;
+}
 
-  <script>
-    // URL limpia sin "/rest/v1/" al final para evitar "Invalid path specified in request URL"
-    const SUPABASE_URL = 'https://pxbxqnmkisnpzayufruq.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_M4n-2xYZNQr-Vl5hXs7vew_2iNwny3R';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+function registrarCompraUniforme() {
+  const select = document.getElementById("prendaUniforme");
+  const prenda = select.value;
+  const talla = document.getElementById("tallaUniforme").value;
+  const cantidad = parseInt(document.getElementById("cantidadUniforme").value) || 1;
 
-    // =========================================================================
-    // PEGA AQUÍ TU LÓGICA ANTERIOR DE CONSULTA, MODALES O PAGOS
-    // (Usa `supabaseClient` ya inicializado arriba)
-    // =========================================================================
-  </script>
-</body>
-</html>
+  if (!prenda || !talla) {
+    alert("Por favor seleccione una prenda y una talla.");
+    return;
+  }
+
+  const precio = parseFloat(select.options[select.selectedIndex].getAttribute("data-precio")) || 0;
+  registrarTransaccion({
+    concepto: "Compra de Uniforme",
+    detalle: `${cantidad}x ${prenda} (Talla: ${talla})`,
+    monto: precio * cantidad
+  });
+
+  alert("Compra de uniforme agregada y registrada con éxito.");
+  document.getElementById("formularioUniformes").reset();
+  actualizarCalculoUniforme();
+}
+
+// ============ LIBROS ============
+function registrarCompraLibros() {
+  const selectCurso = document.getElementById("cursoLibros");
+  const estudiante = document.getElementById("estudianteLibros").value.trim();
+  const curso = selectCurso.value;
+  const precio = parseFloat(selectCurso.options[selectCurso.selectedIndex].getAttribute("data-precio")) || 0;
+
+  if (!estudiante || !curso || precio === 0) {
+    alert("Por favor ingrese el estudiante y seleccione un curso válido.");
+    return;
+  }
+
+  registrarTransaccion({
+    concepto: "Adquisición de Libros",
+    detalle: `Paquete de textos para ${estudiante} (${curso})`,
+    monto: precio
+  });
+
+  alert("Pedido de libros confirmado y registrado con éxito.");
+  document.getElementById("formularioLibros").reset();
+  document.getElementById("precioLibros").textContent = "$0.00";
+}
+
+// ============ PANEL ADMINISTRATIVO ============
+function actualizarVistaAdmin() {
+  const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
+  const tabla = document.getElementById("tablaMatriculas");
+  if (!tabla) return;
+
+  let pensionesPagadas = 0;
+  if (estudiantes.length === 0) {
+    tabla.innerHTML = `<tr><td colspan="6">Todavía no hay registros de estudiantes.</td></tr>`;
+  } else {
+    let html = "";
+    estudiantes.forEach((est, index) => {
+      est.pensiones.forEach((p) => { if (p.pagado) pensionesPagadas++; });
+      html += `
+        <tr>
+          <td>${esc(est.cedula)}</td>
+          <td><strong>${esc(est.nombres)} ${esc(est.apellidos)}</strong><br><small class="detalle-resumen">Rep: ${esc(est.representante)}</small></td>
+          <td>${esc(est.curso)}</td>
+          <td>$${VALOR_MATRICULA.toFixed(2)}</td>
+          <td><span class="estado-pagado">Matriculado</span></td>
+          <td><button type="button" class="tabla-accion" onclick="eliminarEstudiante(${index})">Eliminar</button></td>
+        </tr>`;
+    });
+    tabla.innerHTML = html;
+  }
+
+  const totalMatriculasEl = document.getElementById("totalMatriculas");
+  const totalImporteEl = document.getElementById("totalImporte");
+  const totalPensionesEl = document.getElementById("totalPensiones");
+  if (totalMatriculasEl) totalMatriculasEl.textContent = estudiantes.length;
+  if (totalImporteEl) totalImporteEl.textContent = `$${(estudiantes.length * VALOR_MATRICULA).toFixed(2)}`;
+  if (totalPensionesEl) totalPensionesEl.textContent = pensionesPagadas;
+}
+
+function eliminarEstudiante(index) {
+  if (!confirm("¿Está seguro de eliminar este estudiante del sistema?")) return;
+  const estudiantes = JSON.parse(localStorage.getItem("estudiantes_colegio")) || [];
+  estudiantes.splice(index, 1);
+  localStorage.setItem("estudiantes_colegio", JSON.stringify(estudiantes));
+  actualizarVistaAdmin();
+  alert("Estudiante eliminado correctamente.");
+}
+
+// ============ AUDITORÍA DE PAGOS ============
+function actualizarVistaComprobacionSecretaria() {
+  const historial = JSON.parse(localStorage.getItem("historial_general_colegio")) || [];
+  const tabla = document.getElementById("tablaComprobacionSecretaria");
+  if (!tabla) return;
+
+  if (historial.length === 0) {
+    tabla.innerHTML = `<tr><td colspan="7">No hay transacciones registradas en el sistema aún.</td></tr>`;
+    return;
+  }
+
+  let html = "";
+  [...historial].reverse().forEach((t) => {
+    html += `
+      <tr>
+        <td><small class="detalle-resumen">${esc(t.fechaHora)}</small></td>
+        <td><strong>${esc(t.titular)}</strong></td>
+        <td>${esc(t.cedula)}</td>
+        <td>${esc(t.concepto)}<br><small class="detalle-resumen">${esc(t.detalle)}</small></td>
+        <td><code>${esc(t.cuentaCensurada)}</code></td>
+        <td class="estado-pagado">$${t.monto.toFixed(2)}</td>
+        <td><span class="estado-pagado">${esc(t.estado)}</span></td>
+      </tr>`;
+  });
+  tabla.innerHTML = html;
+}
+
+// ===== MODO PRUEBA (borrar al terminar) =====
+function mostrarLoginPadres() {
+  correoUsuarioActual = "prueba@tutor.com";
+  nombreTutorActual = "Tutor de prueba";
+  rolActual = "tutor";
+  if (typeof aplicarMenuPorRol === "function") aplicarMenuPorRol("tutor");
+  document.getElementById("menuPrincipal").classList.remove("oculto");
+  cambiarVistaActiva("inicio");
+  actualizarVistaRegistrosPadre();
+}
+
+function mostrarLoginSecretaria() {
+  correoUsuarioActual = "secretaria@prueba.com";
+  nombreTutorActual = "Secretaría de prueba";
+  rolActual = "staff";
+  if (typeof aplicarMenuPorRol === "function") aplicarMenuPorRol("staff");
+  document.getElementById("menuPrincipal").classList.remove("oculto");
+  cambiarVistaActiva("admin");
+  actualizarVistaAdmin();
+  actualizarVistaComprobacionSecretaria();
+}
